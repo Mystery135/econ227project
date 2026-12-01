@@ -2,7 +2,7 @@
 
 "ECON 227 Poster Project" Names: Narane Ramprasad, Terry Tran, Jeremy Lai
 
-Research Question: Using Our World In Data emissions data, we want to investigate what type of relationship, if any, exists between income (measured in GDP per capita) and various measures of per capita greenhouse gas emissions for different countries. We want to explore trends both within a country (over time), and between countries with varying income levels. 
+Research Question: Using Our World In Data emissions data, we want to investigate what type of relationship, if any, exists between income (measured in GDP per capita) and various measures of per capita greenhouse gas emissions for different countries. We want to explore trends both within a country (over time), and between countries with varying income levels.Â
 
 In Order to answer this research question, we needed data on various measures of per capita emissions for different countries, and we needed GDP per capita. First, we decided to explore the Our World In Data table:
 
@@ -58,34 +58,152 @@ Ok. Now its time to make graphs. First, we decided to make a graph that compares
 
 ```{r}
 options(scipen = 999)
-gdp_per_capita_vs_co2_capita_by_country <- owid |>
+owid_scatterplot_1 <- owid |>
                       filter(year == 2015) |>
-                            ggplot(aes(x = gdp_per_capita, y = co2_per_capita)) +
-                            geom_point() + 
+                            ggplot(aes(x = gdp_per_capita, y = ghg_per_capita)) +
+                            geom_point(alpha = 0.9) + 
                             geom_smooth(method = "lm") +
                             scale_x_log10() +
                             scale_y_log10() + 
-                            labs(x = "GDP per capita (2011 chained USD)", 
-                              y = "Per Capita carbon Dioxide Emissions (Metric Tons)",
-                              title = "GDP per capita vs CO2 per capita for countries, 2018")
+                            labs(x = "GDP per capita (2011 $USD)", 
+                              y = "Greenhouse Gas emissions per capita (Metric Tons)",
+                              title = "GDP per capita vs. GHG emissions per capita by country, 2015", subtitle = "Both axes on log scales", caption = "Source: Our World In Data") +
+  theme_minimal()
                           
-gdp_per_capita_vs_co2_capita_by_country
+owid_scatterplot_1
 ```
 
 ```{r}
-gdp_capita_vs_emissions_by_income_groups <- owid |>
+owid_scatterplot_1 <- owid |>
   filter(country == "High-income countries" | country == "Low-income countries" | country == "Lower-middle-income countries" | country == "Upper-middle-income countries") |>
+  filter(year >= 1990) |>
   ggplot(aes(x = year, y = co2_per_capita, colour = country)) +
   geom_line() + 
-  labs(x = "GDP per capita (2011 chained USD)", 
-       y = "Per Capita carbon Dioxide Emissions (Metric Tons)",
-       title = "GDP per capita vs CO2 Emissions per capita, by country income groups",
-        colour = " Country Income Category")
-gdp_capita_vs_emissions_by_income_groups
+  labs(x = "Year", 
+       y = "C02 emissions per Capita (Metric Tons)",
+       title = "Carbon Dioxide emissions per Capita by income group (1990-2024)",
+        colour = "Income Group", 
+       caption = "Source: Our World In Data") +
+        theme_minimal()
+owid_scatterplot_1
+```
+
+```{r}
+owid_scatterplot_2 <- owid |>
+  filter(country == "High-income countries" | country == "Low-income countries" | country == "Lower-middle-income countries" | country == "Upper-middle-income countries") |>
+  filter(year >= 1990) |>
+  ggplot(aes(x = year, colour = country)) +
+  geom_line(aes(y = co2_per_capita)) + 
+  geom_line(aes(y = consumption_co2_per_capita), linetype = "dashed") +
+  labs(x = "Year", 
+       y = "C02 emissions per capita (Metric Tons)",
+       title = "CO2 emissions per capita by country income group (1990-2024)",
+       colour = "Income Category Colour", 
+       subtitle = "Solid-line = production-based calculations, dotted-line = consumption-based calculations",
+       caption = "Source: Our World In Data") +
+        theme_minimal()
+owid_scatterplot_2
+```
+
+Next, we can make a plot comparing changes in GDP per capita and emissions over time for different countries.
+
+```{r}
+#| fig-width: 15
+#| fig-height: 8
+plot <- owid |>
+  filter(country == "Canada", year %in% c(seq(1900, 2020, by = 10), 2022)) |>
+  ggplot(aes(x = gdp_per_capita, y = co2_per_capita , label = year)) +
+  geom_point(alpha = 1) +
+  geom_path() +
+  scale_colour_viridis_c() +
+  scale_x_log10() +
+  scale_y_log10() +
+  geom_text(vjust = -2) +
+  
+  labs(x = "GDP per capita", y = "Co2 per capita", title = "GDP per Capita vs Co2 per Capita over time", subtitle = "Canada, Both axes on log scales")
+plot
+
+
+
+
+
+
+target_countries <- c("High-income countries", "Upper-middle-income countries", "Lower-middle-income countries", "Low-income countries"
+                        )
+
+target_data <- owid |>
+  filter(country %in% target_countries) |>
+  
+    mutate(country = factor(country, levels = c(
+    "High-income countries",
+    "Upper-middle-income countries",
+    "Lower-middle-income countries",
+    "Low-income countries"
+  )))
+
+table <- target_data |>
+  group_by(country) |>
+  summarize(
+    mean_ghg = mean(ghg_per_capita),
+    median_ghg = quantile(ghg_per_capita, 0.5),
+    sd_ghg = sd(ghg_per_capita)
+   # cor_debt_gdp = cor(gdp, ghg_per_capita)
+  )
+
+table
+```
+
+```{r}
+library(gt)
+table |>
+  gt() |>
+  tab_header(
+    title = "Income Group vs Per Capita Greenhouse Gas Emissions for Selected Countries",
+  ) |>
+  tab_source_note(
+    source_note = "Our World in Data, based on Jones et al. (2025). National contributions to climate change."
+  ) |>
+  
+  cols_label(
+    country = "Income Group",
+    mean_ghg = "Mean GHG per capita Emissions",
+    median_ghg = "Median GHG per capita Emissions",
+    sd_ghg = "SD of GHG per capita Emissions"
+    #cor_debt_gdp = "Correlation of GHG to GDP"
+  ) |>
+  fmt_number(
+    columns = c(mean_ghg, median_ghg, sd_ghg),
+    decimals = 2
+    #what does c do here
+  ) |>
+  fmt_number(
+    columns = c(sd_ghg),
+    decimals = 1
+  ) |>
+  cols_move_to_start(
+    columns = c(country, mean_ghg, median_ghg, sd_ghg)
+    
+  ) |>
+  cols_align(
+    align = "center",
+    columns = c (country, mean_ghg, median_ghg, sd_ghg)
+    
+  ) -> 
+  fig1
+
+
+fig1
 ```
 
 ```{r}
 
+library(gt)
+library(gtExtras)
 
+fig1 |> gt_theme_dark()
+```
 
+```{r}
+normalizePath("table.png")
+gtsave(fig1, filename = "table.png")
 ```

@@ -1,10 +1,12 @@
-# 
+# ECON 227 Final Project - Income vs Emissions
 
-"ECON 227 Poster Project" Names: Narane Ramprasad, Terry Tran, Jeremy Lai
+**Names**: Narane Ramprasad, Terry Tran, Jeremy Lai
 
-Research Question: Using Our World In Data emissions data, we want to investigate what type of relationship, if any, exists between income (measured in GDP per capita) and various measures of per capita greenhouse gas emissions for different countries. We want to explore trends both within a country (over time), and between countries with varying income levels.Â
+**Research Question**: Using Our World In Data emissions data, we want to investigate what type of relationship, if any, exists between income (measured in GDP per capita) and various measures of per capita greenhouse gas emissions for different countries. We want to explore trends both within a country (over time), and between countries with varying income levels.
 
-In Order to answer this research question, we needed data on various measures of per capita emissions for different countries, and we needed GDP per capita. First, we decided to explore the Our World In Data table:
+In order to answer this research question, we needed data on various measures of per capita emissions for different countries, and we needed GDP per capita. First, we decided to explore the Our World In
+
+Data table:
 
 ```{r}
 library(tidyverse)
@@ -14,15 +16,15 @@ owid
 
 As we saw, our world in data had far too many columns. If we used all of these columns, our data analysis would take far too long, and it would be fairly ineffective. So, we decided to cut down on the number of columns.
 
-We ultimate choose 8 columns from the data set. 3 of these were direct measures of per capita emissions:
+We ultimately choose 8 columns from the data set. 3 of these were direct measures of per capita emissions:
 
-1\) Per Capita CO2 emissions
+1\) Per capita $CO^2$ emissions
 
-2\) Per Capita Consumption CO2 emissions (this measure calculates emissions based on where the final product of the emissions is used)
+2\) Per capita Consumption $CO^2$ emissions (this measure calculates emissions based on where the final product of the emissions is used)
 
-3\) Per Capita Greenhouse Gas Emissions.
+3\) Per capita Greenhouse Gas Emissions.
 
-The other 5 columns are necessary for data analysis (year, iso code, country, population, and GDP). We needed both GDP and population in order to calculate GDP per capita, the other important measure that we needed to answer our research question. Additionally, we chose to only use data from after 1900, because there are a lot of NAs before 1900, as data collection for emissions was quite rare.
+The other 5 columns are necessary for data analysis (year, iso code, country, population, and GDP). We needed both GDP and population in order to calculate GDP per capita, the other important measure that we needed to answer our research question. Additionally, we chose to only use data from after 1900, because there are a lot of NAs cells before 1900. Before 1900, data collection for emissions was quite rare.
 
 Many of the column categories under countries were non-country entities that we didn't want/need to analyse. For example, there was specific data about continents, which isn't directly pertinent to our research question. There was also data from island territories, sub-country categories, and industries that we removed.
 
@@ -54,24 +56,28 @@ view(owid)
 
 ```
 
-Ok. Now its time to make graphs. First, we decided to make a graph that compares GDP per Capita and and Co2 per capita for a given year. The simplest way to compare 2 quantitative variables is usually a scatterplot. We chose the year 2015 because more recent years had missing data for some countries, and earlier years are both less useful and also tend to have more missing data. We used geom_smooth("lm") create a line of best fit that was calculated via linear regression. We also log - scaled the graph to make it look better and easier to analyse.
+Now, it is time to make graphs. Firstly, we decided to make a graph that compares GDP per capita and and $CO^2$ per capita for a given year. The simplest way to compare 2 quantitative variables is usually a scatterplot. We chose the year 2015 because more recent years had missing data for some countries, and earlier years are both less useful and also tend to have more missing data. We used geom_smooth("lm") create a line of best fit that was calculated via linear regression. We also log - scaled the graph to make it look better and easier to analyse.
+
+## Graph 1 - GDP per Capita vs. GHG Emissions per Capita by Country
 
 ```{r}
 options(scipen = 999)
 owid_scatterplot_1 <- owid |>
                       filter(year == 2015) |>
                             ggplot(aes(x = gdp_per_capita, y = ghg_per_capita)) +
-                            geom_point(alpha = 0.9) + 
+                            geom_point(alpha = 0.5) + 
                             geom_smooth(method = "lm") +
                             scale_x_log10() +
                             scale_y_log10() + 
-                            labs(x = "GDP per capita (2011 $USD)", 
-                              y = "Greenhouse Gas emissions per capita (Metric Tons)",
-                              title = "GDP per capita vs. GHG emissions per capita by country, 2015", subtitle = "Both axes on log scales", caption = "Source: Our World In Data") +
+                            labs(x = "GDP per Capita (2011 $USD)",
+                              y = "Greenhouse Gas Emissions per Capita (Metric Tons)",
+                              title = "GDP per Capita vs. GHG Emissions per Capita by Country, 2015", subtitle = "Both axes on log scales.", caption = "Source: Our World In Data") +
   theme_minimal()
                           
 owid_scatterplot_1
 ```
+
+## Graph 2 - GDP per Capita vs. GHG Emissions per Capita by Country
 
 ```{r}
 owid_scatterplot_1 <- owid |>
@@ -88,6 +94,8 @@ owid_scatterplot_1 <- owid |>
 owid_scatterplot_1
 ```
 
+## Graph 3 - CO2 Emissions Per Capita By Country Income Group
+
 ```{r}
 owid_scatterplot_2 <- owid |>
   filter(country == "High-income countries" | country == "Low-income countries" | country == "Lower-middle-income countries" | country == "Upper-middle-income countries") |>
@@ -96,16 +104,18 @@ owid_scatterplot_2 <- owid |>
   geom_line(aes(y = co2_per_capita)) + 
   geom_line(aes(y = consumption_co2_per_capita), linetype = "dashed") +
   labs(x = "Year", 
-       y = "C02 emissions per capita (Metric Tons)",
-       title = "CO2 emissions per capita by country income group (1990-2024)",
+       y = "CO2 Emissions per Capita (Metric Tons)",
+       title = "CO2 Emissions per Capita by Country Income Group (1990-2024)",
        colour = "Income Category Colour", 
-       subtitle = "Solid-line = production-based calculations, dotted-line = consumption-based calculations",
+       subtitle = "Solid-line = production-based calculations, dotted-line = consumption-based calculations.",
        caption = "Source: Our World In Data") +
         theme_minimal()
 owid_scatterplot_2
 ```
 
-Next, we can make a plot comparing changes in GDP per capita and emissions over time for different countries.
+Next, we can make a plot comparing changes in GDP per capita and emissions over time for different countries:
+
+## Graph 4 - GDP per Capita vs CO2 per Capita Over Time
 
 ```{r}
 #| fig-width: 15
@@ -158,10 +168,10 @@ library(gt)
 table |>
   gt() |>
   tab_header(
-    title = "Income Group vs Per Capita Greenhouse Gas Emissions for Selected Countries",
+    title = "Income Group vs Per Capita Greenhouse Gas Emissions for Varying Income Groups",
   ) |>
   tab_source_note(
-    source_note = "Our World in Data, based on Jones et al. (2025). National contributions to climate change."
+    source_note = "Source: Our World in Data (2026)."
   ) |>
   
   cols_label(
@@ -207,3 +217,7 @@ fig1 |> gt_theme_dark()
 normalizePath("table.png")
 gtsave(fig1, filename = "table.png")
 ```
+
+## Summary
+
+Overall, graph 1 underlined the fact that the

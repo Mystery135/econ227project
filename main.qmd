@@ -29,79 +29,62 @@ Many of the column categories under countries were non-country entities that we 
 ```{r}
 library(tidyverse)
 
-owid <- read_csv("owid-co2-data.csv")
+owid <- read_csv("owid-co2-data.csv") # this reads in the data .csv file
 owid <- owid |>
   select(
-    country, iso_code, year, population, gdp,
+    country, iso_code, year, population, gdp, # We selected for the columns we needed
     co2_per_capita,
     consumption_co2_per_capita,
     ghg_per_capita
   )
 owid <- owid|>
-  mutate(gdp_per_capita = gdp / population) |> filter(year >= "1900")
+  mutate(gdp_per_capita = gdp / population) |> filter(year >= "1900") # we created the gdp_per_capita column by dividing gdp by population
 
 owid <- owid |>
-        filter(country != "Africa", country != "Africa (GCP)", country != "Antarctica", country != "Asia", country != "Asia (GCP)", country !="Asia (excl. China and India)", country != "Bonaire Sint Eustatius and Saba", country != "British Virgin Islands", country != "Christmas Island", country != "Cook Islands", country != "Curacao", country != "Europe", country != "Europe (GCP)", country != "Europe (excl. EU-27)", country != "Europe (excl. EU-28)", country != "European Union (28)", country != "Faroe Islands", country != "French Polynesia", country != "Greenland", country != "International aviation", country != "International shipping", country != "Kuwaiti Oil Fires", country != "Kuwaiti Oil Fires (GCP)", country != "Middle East (GCP)", country != "Montserrat", country != "New Caledonia", country != "Niue", country != "Non-OECD (GCP)", country != "North America (GCP)", country != "North America (excl. USA)", country != "OECD (GCP)", country != "OECD (Jones et al.)", country != "Oceania (GCP)", country != "Ryukyu Islands", country != "Ryukyu Islands (GCP)", country != "Saint Helena", country != "Saint Pierre and Miquelon", country != "Sint Maarten (Dutch part)", country != "South America (GCP)", country != "Wallis and Futuna", country != "World", country != "Central America (GCP)")
-view(owid)
+        filter(country != "Africa", country != "Africa (GCP)", country != "Antarctica", country != "Asia", country != "Asia (GCP)", country !="Asia (excl. China and India)", country != "Bonaire Sint Eustatius and Saba", country != "British Virgin Islands", country != "Christmas Island", country != "Cook Islands", country != "Curacao", country != "Europe", country != "Europe (GCP)", country != "Europe (excl. EU-27)", country != "Europe (excl. EU-28)", country != "European Union (28)", country != "Faroe Islands", country != "French Polynesia", country != "Greenland", country != "International aviation", country != "International shipping", country != "Kuwaiti Oil Fires", country != "Kuwaiti Oil Fires (GCP)", country != "Middle East (GCP)", country != "Montserrat", country != "New Caledonia", country != "Niue", country != "Non-OECD (GCP)", country != "North America (GCP)", country != "North America (excl. USA)", country != "OECD (GCP)", country != "OECD (Jones et al.)", country != "Oceania (GCP)", country != "Ryukyu Islands", country != "Ryukyu Islands (GCP)", country != "Saint Helena", country != "Saint Pierre and Miquelon", country != "Sint Maarten (Dutch part)", country != "South America (GCP)", country != "Wallis and Futuna", country != "World", country != "Central America (GCP)") # we filtered out all the continent, sub-country, and other non-country entities/categories included in the country column.
+view(owid) 
 ```
 
 Our data is now more organised, but we can still take further steps to reduce the amount of data that we need to manage. For example, we've already calculated GDP per capita, which means we don't need population or gdp anymore. So we can remove that from the data.
 
 ```{r}
 owid <- owid |>
-        select(country, iso_code, year, co2_per_capita, consumption_co2_per_capita, ghg_per_capita, gdp_per_capita)
+        select(country, iso_code, year, co2_per_capita, consumption_co2_per_capita, ghg_per_capita, gdp_per_capita) # we no long need population or GDP anymore, so we removed that from the data frame. 
 view(owid)
 
 ```
 
-Now, it is time to make graphs. Firstly, we decided to make a graph that compares GDP per capita and and $CO^2$ per capita for a given year. The simplest way to compare 2 quantitative variables is usually a scatterplot. We chose the year 2015 because more recent years had missing data for some countries, and earlier years are both less useful and also tend to have more missing data. We used geom_smooth("lm") create a line of best fit that was calculated via linear regression. We also log - scaled the graph to make it look better and easier to analyse.
+Now, it is time to make the graphs. Firstly, we decided to make a graph that compares GDP per capita and and $CO^2$ per capita for a given year. The simplest way to compare 2 quantitative variables is usually a scatterplot. We chose the year 2015 because more recent years had missing data for some countries, and earlier years are both less useful and also tend to have more missing data. We used geom_smooth("lm") create a line of best fit that was calculated via linear regression. We also log - scaled the graph to make it look better and easier to analyse.
 
 ## Graph 1 - GDP per Capita vs. GHG Emissions per Capita by Country
 
 ```{r}
-options(scipen = 999)
+options(scipen = 999) # this removes any scientific notation
 owid_scatterplot_1 <- owid |>
-                      filter(year == 2015) |>
-                            ggplot(aes(x = gdp_per_capita, y = ghg_per_capita)) +
-                            geom_point(alpha = 0.5) + 
-                            geom_smooth(method = "lm") +
-                            scale_x_log10() +
-                            scale_y_log10() + 
-                            labs(x = "GDP per Capita (2011 $USD)",
-                              y = "Greenhouse Gas Emissions per Capita (Metric Tons)",
-                              title = "GDP per Capita vs. GHG Emissions per Capita by Country, 2015", subtitle = "Both axes on log scales.", caption = "Source: Our World In Data") +
-  theme_minimal()
+                      filter(year == 2015) |> # Filter to only get data from 2015
+                            ggplot(aes(x = gdp_per_capita, y = ghg_per_capita)) + # We designated GDP per capita to the x axis and greenhouse gas emissions per capita to the y acix
+                            geom_point(alpha = 0.5) + # this tells R to make a scatterplot
+                            geom_smooth(method = "lm") + # this tells R to make a line of best fit with linear regression
+                            scale_x_log10() + # log-scales the x-axis. All the values were squished at the bottom - left before scaling.
+                            scale_y_log10() +# log scales the y-axis. ALl the values were squished at the bottom - left before scaling. 
+                            labs(x = "GDP per Capita (2011 $USD)", # labels for axis, title, subtitle and caption
+                              y = "Greenhouse Gas Emissions per Capita (Metric Tons)", 
+                              title = "GDP per Capita vs. GHG Emissions per Capita by Country,  2015", subtitle = "Both axes on log scales.", caption = "Source: Our World In Data") +
+  theme_minimal() # gets rid of grey background
                           
 owid_scatterplot_1
 ```
 
-## Graph 2 - GDP per Capita vs. GHG Emissions per Capita by Country
-
-```{r}
-owid_scatterplot_1 <- owid |>
-  filter(country == "High-income countries" | country == "Low-income countries" | country == "Lower-middle-income countries" | country == "Upper-middle-income countries") |>
-  filter(year >= 1990) |>
-  ggplot(aes(x = year, y = co2_per_capita, colour = country)) +
-  geom_line() + 
-  labs(x = "Year", 
-       y = "C02 emissions per Capita (Metric Tons)",
-       title = "Carbon Dioxide emissions per Capita by income group (1990-2024)",
-        colour = "Income Group", 
-       caption = "Source: Our World In Data") +
-        theme_minimal()
-owid_scatterplot_1
-```
-
-## Graph 3 - CO2 Emissions Per Capita By Country Income Group
+## Graph 2 - CO2 Emissions Per Capita By Country Income Group
 
 ```{r}
 owid_scatterplot_2 <- owid |>
-  filter(country == "High-income countries" | country == "Low-income countries" | country == "Lower-middle-income countries" | country == "Upper-middle-income countries") |>
-  filter(year >= 1990) |>
-  ggplot(aes(x = year, colour = country)) +
-  geom_line(aes(y = co2_per_capita)) + 
-  geom_line(aes(y = consumption_co2_per_capita), linetype = "dashed") +
-  labs(x = "Year", 
+  filter(country == "High-income countries" | country == "Low-income countries" | country == "Lower-middle-income countries" | country == "Upper-middle-income countries") |> # select the different income categories under the country column
+  filter(year >= 1990) |> # filters for years after 1990
+  ggplot(aes(x = year, colour = country)) + # plot with year on x-axis and colour on the y-axis
+  geom_line(aes(y = co2_per_capita)) + # line plots of CO2 per capita
+  geom_line(aes(y = consumption_co2_per_capita), linetype = "dashed") + # line plots of consumption CO2 per capita.
+  labs(x = "Year", # axis, title, subtitle, and caption labels
        y = "CO2 Emissions per Capita (Metric Tons)",
        title = "CO2 Emissions per Capita by Country Income Group (1990-2024)",
        colour = "Income Category Colour", 
@@ -113,36 +96,31 @@ owid_scatterplot_2
 
 Next, we can make a plot comparing changes in GDP per capita and emissions over time for different countries:
 
-## Graph 4 - GDP per Capita vs CO2 per Capita Over Time
+## Graph 3 - GDP per Capita vs GHG per Capita Over Time
 
 ```{r}
-#| fig-width: 15
-#| fig-height: 8
 plot <- owid |>
-  filter(country == "Canada", year %in% c(seq(1900, 2020, by = 10), 2022)) |>
-  ggplot(aes(x = gdp_per_capita, y = co2_per_capita , label = year)) +
-  geom_point(alpha = 1) +
-  geom_path() +
-  scale_colour_viridis_c() +
-  scale_x_log10() +
-  scale_y_log10() +
-  geom_text(vjust = -2) +
-  
-  labs(x = "GDP per capita", y = "Co2 per capita", title = "GDP per Capita vs Co2 per Capita over time", subtitle = "Canada, Both axes on log scales")
+  filter(country == "Canada", year %in% c(seq(1900, 2020, by = 10), 2022)) |> # filter for Canada, and this also gets the beginning of the decade years from 1900 and 2020 (ie 1900, 1910, etc.). Also gets the year 2022. 
+  ggplot(aes(x = gdp_per_capita, y = co2_per_capita , label = year)) + # plot with gdp per capita on the x-axis and CO2 per capita on the y-axis
+  geom_point(alpha = 1) + # creates scatterplot
+  geom_path() + # connects the values in order
+  scale_x_log10() + # log scales x axis
+  scale_y_log10() + # log scales y axis
+  geom_text(vjust = -2) + # From Claude. Puts the year name next to its point
+
+  labs(x = "GDP per capita  (2011 $USD)", y = "CO2 per capita (Metric Tons) ", title = "GDP per  Capita vs CO2 per Capita over time", subtitle = "Canada, Both axes on log scales") # axis, title, subtitle labels
 plot
 
+```
 
-
-
-
-
+```{r}
 target_countries <- c("High-income countries", "Upper-middle-income countries", "Lower-middle-income countries", "Low-income countries"
-                        )
+)
 
 target_data <- owid |>
   filter(country %in% target_countries) |>
   
-    mutate(country = factor(country, levels = c(
+  mutate(country = factor(country, levels = c(
     "High-income countries",
     "Upper-middle-income countries",
     "Lower-middle-income countries",
@@ -154,14 +132,11 @@ table <- target_data |>
     mean_ghg = mean(ghg_per_capita),
     median_ghg = quantile(ghg_per_capita, 0.5),
     sd_ghg = sd(ghg_per_capita)
-   # cor_debt_gdp = cor(gdp, ghg_per_capita)
+    # cor_debt_gdp = cor(gdp, ghg_per_capita)
   )
   )))
 
 table
-```
-
-```{r}
 library(gt)
 table |>
   gt() |>

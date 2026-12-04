@@ -111,9 +111,13 @@ plot <- owid |>
   geom_path() + # connects the values in order
   scale_x_log10() + # log scales x axis
   scale_y_log10() + # log scales y axis
-  geom_text(vjust = -2) + # From Claude. Puts the year name next to its point
+  geom_text(vjust = -2) + # From Claude. Puts the year name next to its point.
 
-  labs(x = "GDP per capita  (2011 $USD)", y = "CO2 per capita (Metric Tons) ", title = "GDP per  Capita vs CO2 per Capita over time", subtitle = "Canada, Both axes on log scales") # axis, title, subtitle labels
+  # axis, title, subtitle labels
+  labs(x = "GDP per capita  (2011 $USD)", y = "CO2 per capita (Metric Tons) ", title = "GDP per  Capita vs CO2 per Capita over time", subtitle = "Canada, Both axes on log scales")  +
+theme_minimal()
+
+  
 plot
 
 ```

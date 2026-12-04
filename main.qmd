@@ -14,15 +14,19 @@ owid
 
 As we saw, our world in data had far too many columns. If we used all of these columns, our data analysis would take far too long, and it would be fairly ineffective. So, we decided to cut down on the number of columns.
 
-We ultimately choose 8 columns from the data set. 3 of these were direct measures of per capita emissions:
+This is panel data since it tracks statistics for multiple countries over time.
 
-1\) Per capita $CO^2$ emissions
+We ultimately choose 9 columns from the data set. 4 of these were direct measures of per capita emissions:
 
-2\) Per capita Consumption $CO^2$ emissions (this measure calculates emissions based on where the final product of the emissions is used)
+1\) Per capita $CO^2$ emissions (quantitative data)
 
-3\) Per capita Greenhouse Gas Emissions.
+2\) Per capita Consumption $CO^2$ emissions (this measure calculates emissions based on where the final product of the emissions is used) (quantitative data)
 
-The other 5 columns are necessary for data analysis (year, iso code, country, population, and GDP). We needed both GDP and population in order to calculate GDP per capita, the other important measure that we needed to answer our research question. Additionally, we chose to only use data from after 1900, because there are a lot of NAs cells before 1900. Before 1900, data collection for emissions was quite rare.
+3\) Per capita Greenhouse Gas Emissions. (quantitative data)
+
+4\) Per capita Greenhouse Gas Emissions. (quantitative data)
+
+The other 5 columns are necessary for data analysis (year, iso code, country, population, and GDP). We needed both GDP and population in order to calculate GDP per capita, the other important measure that we needed to answer our research question. Additionally, we chose to only use data from after 1900, because there are a lot of NAs cells before 1900. Before 1900, data collection for emissions was quite rare. They are all quantitative data since they all use numbers to describe measurable information.
 
 Many of the column categories under countries were non-country entities that we didn't want/need to analyse. For example, there was specific data about continents, which isn't directly pertinent to our research question. There was also data from island territories, sub-country categories, and industries that we removed.
 
@@ -35,7 +39,8 @@ owid <- owid |>
     country, iso_code, year, population, gdp, # We selected for the columns we needed
     co2_per_capita,
     consumption_co2_per_capita,
-    ghg_per_capita
+    ghg_per_capita,
+    ghg_excluding_lucf_per_capita
   )
 owid <- owid|>
   mutate(gdp_per_capita = gdp / population) |> filter(year >= "1900") # we created the gdp_per_capita column by dividing gdp by population
@@ -49,7 +54,7 @@ Our data is now more organised, but we can still take further steps to reduce th
 
 ```{r}
 owid <- owid |>
-        select(country, iso_code, year, co2_per_capita, consumption_co2_per_capita, ghg_per_capita, gdp_per_capita) # we no long need population or GDP anymore, so we removed that from the data frame. 
+        select(country, iso_code, year, co2_per_capita, consumption_co2_per_capita, ghg_per_capita, gdp_per_capita, ghg_excluding_lucf_per_capita) # we no long need population or GDP anymore, so we removed that from the data frame. 
 view(owid)
 
 ```
@@ -125,6 +130,73 @@ target_data <- owid |>
     "Upper-middle-income countries",
     "Lower-middle-income countries",
     "Low-income countries"
+  )))
+
+table <- target_data |>
+  group_by(country) |>
+  summarize(
+    mean_ghg = mean(ghg_excluding_lucf_per_capita),
+    median_ghg = quantile(ghg_excluding_lucf_per_capita, 0.5),
+    sd_ghg = sd(ghg_excluding_lucf_per_capita)
+    # cor_debt_gdp = cor(gdp, ghg_per_capita)
+  )
+
+table
+library(gt)
+table |>
+  gt() |>
+  tab_header(
+    title = "Income Group vs Per Capita Greenhouse Gas Emissions for Varying Income Groups (Without Land Use, Land-Use Change and Forestry)",
+  ) |>
+  tab_source_note(
+    source_note = "Source: Our World in Data (2026)."
+  ) |>
+  
+  cols_label(
+    country = "Income Group",
+    mean_ghg = "Mean GHG per capita Emissions",
+    median_ghg = "Median GHG per capita Emissions",
+    sd_ghg = "SD of GHG per capita Emissions"
+    #cor_debt_gdp = "Correlation of GHG to GDP"
+  ) |>
+  fmt_number(
+    columns = c(mean_ghg, median_ghg, sd_ghg),
+    decimals = 2
+    #what does c do here
+  ) |>
+  fmt_number(
+    columns = c(sd_ghg),
+    decimals = 1
+  ) |>
+  cols_move_to_start(
+    columns = c(country, mean_ghg, median_ghg, sd_ghg)
+    
+  ) |>
+  cols_align(
+    align = "center",
+    columns = c (country, mean_ghg, median_ghg, sd_ghg)
+    
+  ) -> 
+  fig2
+
+
+fig2
+
+```
+
+```{r}
+target_countries <- c("High-income countries", "Upper-middle-income countries", "Lower-middle-income countries", "Low-income countries"
+)
+
+target_data <- owid |>
+  filter(country %in% target_countries) |>
+  
+  mutate(country = factor(country, levels = c(
+    "High-income countries",
+    "Upper-middle-income countries",
+    "Lower-middle-income countries",
+    "Low-income countries"
+  )))
 
 table <- target_data |>
   group_by(country) |>
@@ -134,7 +206,6 @@ table <- target_data |>
     sd_ghg = sd(ghg_per_capita)
     # cor_debt_gdp = cor(gdp, ghg_per_capita)
   )
-  )))
 
 table
 library(gt)
@@ -176,6 +247,7 @@ table |>
 
 
 fig1
+
 ```
 
 ```{r}
@@ -189,6 +261,9 @@ fig1 |> gt_theme_dark()
 ```{r}
 normalizePath("table.png")
 gtsave(fig1, filename = "table.png")
+
+normalizePath("table2.png")
+gtsave(fig1, filename = "table2.png")
 ```
 
 ## Summary

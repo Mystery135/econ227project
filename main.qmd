@@ -4,9 +4,7 @@
 
 **Research Question**: Using Our World In Data emissions data, we want to investigate what type of relationship, if any, exists between income (measured in GDP per capita) and various measures of per capita greenhouse gas emissions for different countries. We want to explore trends both within a country (over time), and between countries with varying income levels.
 
-In order to answer this research question, we needed data on various measures of per capita emissions for different countries, and we needed GDP per capita. First, we decided to explore the Our World In
-
-Data table:
+In order to answer this research question, we needed data on various measures of per capita emissions for different countries, and we needed GDP per capita. Firstly, we downloaded the First, we decided to explore the Our World In Data table:
 
 ```{r}
 library(tidyverse)
@@ -149,7 +147,6 @@ target_data <- owid |>
     "Upper-middle-income countries",
     "Lower-middle-income countries",
     "Low-income countries"
-  )))
 
 table <- target_data |>
   group_by(country) |>
@@ -159,6 +156,7 @@ table <- target_data |>
     sd_ghg = sd(ghg_per_capita)
    # cor_debt_gdp = cor(gdp, ghg_per_capita)
   )
+  )))
 
 table
 ```

@@ -123,135 +123,58 @@ plot
 ```
 
 ```{r}
-target_countries <- c("High-income countries", "Upper-middle-income countries", "Lower-middle-income countries", "Low-income countries"
-)
+income_levels <- c("High-income countries", "Upper-middle-income countries", "Lower-middle-income countries", "Low-income countries"
+) # creates vector of strings of each income level
 
 target_data <- owid |>
-  filter(country %in% target_countries) |>
-  
-  mutate(country = factor(country, levels = c(
-    "High-income countries",
-    "Upper-middle-income countries",
-    "Lower-middle-income countries",
-    "Low-income countries"
-  )))
+  filter(country %in% income_levels) |> #filters for rows of income levels only, discards countries and other non-income-level aggregates
+  filter(!is.na(ghg_per_capita) & !is.na(ghg_excluding_lucf_per_capita)) |> #filters for rows that have both values for ghg_per_capita and ghg_excluding_lucf_per_capita
+  mutate(country = factor(country, levels = income_levels)) #creates categories so it sorts in the order High-income countries, Upper-middle-income countries, Lower-middle-income countries, Low-income countries
 
 table <- target_data |>
-  group_by(country) |>
-  summarize(
-    mean_ghg = mean(ghg_excluding_lucf_per_capita),
-    median_ghg = quantile(ghg_excluding_lucf_per_capita, 0.5),
-    sd_ghg = sd(ghg_excluding_lucf_per_capita)
-    # cor_debt_gdp = cor(gdp, ghg_per_capita)
-  )
+  group_by(country) |> #sorts rows into groups
+  summarize( #so this calculates each group separately
+    mean_ghg = mean(ghg_per_capita), #set mean_ghg to the mean average of ghg_per_capita
+    sd_ghg = sd(ghg_per_capita), # set sd_ghg to the standard deviation of ghg_per_capita
+    mean_ghg_no_lulucf = mean(ghg_excluding_lucf_per_capita), # set mean_ghg_no_lulucf to mean average of ghg_excluding_lucf_per_capita
+    sd_ghg_no_lulucf = sd(ghg_excluding_lucf_per_capita)) # set sd_ghg_no_lulucf to standard deviation of ghg_excluding_lucf_per_capita
 
-table
-library(gt)
 table |>
-  gt() |>
-  tab_header(
-    title = "Income Group vs Per Capita Greenhouse Gas Emissions for Varying Income Groups (Without Land Use, Land-Use Change and Forestry)",
+  gt() |> # make table a gt table
+  tab_header( # add header
+    title = "Per Capita Greenhouse Gas Emissions for Varying Income Groups", # set title to Per Capita Greenhouse Gas Emissions for Varying Income Groups
   ) |>
+  tab_style( # change table style (used claude)
+    style = cell_text(v_align = "middle"), # vertically align text center
+    locations = cells_column_labels(columns = country) # apply style to header row, country column only 
+  ) |>
+  tab_spanner(label = "With LULUCF", columns = c(mean_ghg, sd_ghg)) |> # add tab spanner with label "With LULUCF" over cols mean_ghg, sd_ghg
+  tab_spanner(label = "Without LULUCF", columns = c(mean_ghg_no_lulucf, sd_ghg_no_lulucf)) |> # add tab spanner with label "Without LULUCF" over cols mean_ghg_no_lulucf, sd_ghg_no_lulucf
+
   tab_source_note(
-    source_note = "Source: Our World in Data (2026)."
-  ) |>
-  
-  cols_label(
+    source_note = "Source: Our World in Data (2026).") |> #adds source note
+  cols_label( #sets the displayed column labels/headers for every column
     country = "Income Group",
-    mean_ghg = "Mean GHG per capita Emissions",
-    median_ghg = "Median GHG per capita Emissions",
-    sd_ghg = "SD of GHG per capita Emissions"
-    #cor_debt_gdp = "Correlation of GHG to GDP"
+    mean_ghg = "Mean",
+    sd_ghg = "SD",
+    mean_ghg_no_lulucf = "Mean",
+    sd_ghg_no_lulucf = "SD"
   ) |>
   fmt_number(
-    columns = c(mean_ghg, median_ghg, sd_ghg),
-    decimals = 2
-    #what does c do here
-  ) |>
-  fmt_number(
-    columns = c(sd_ghg),
-    decimals = 1
+    columns = c(mean_ghg, sd_ghg, mean_ghg_no_lulucf, sd_ghg_no_lulucf), #applies format to these columns
+    decimals = 2 #sets precision to 2 decimals
   ) |>
   cols_move_to_start(
-    columns = c(country, mean_ghg, median_ghg, sd_ghg)
-    
+    columns = c(country, mean_ghg, sd_ghg, mean_ghg_no_lulucf, sd_ghg_no_lulucf) #sets columnn order, start to end
   ) |>
-  cols_align(
-    align = "center",
-    columns = c (country, mean_ghg, median_ghg, sd_ghg)
-    
-  ) -> 
-  fig2
+  cols_align( 
+    align = "center", #align text center horizontally
+    columns = c(country, mean_ghg, sd_ghg, mean_ghg_no_lulucf, sd_ghg_no_lulucf)) -> #applies align to these columns
+
+  fig1 #save as fig1
 
 
-fig2
-
-```
-
-```{r}
-target_countries <- c("High-income countries", "Upper-middle-income countries", "Lower-middle-income countries", "Low-income countries"
-)
-
-target_data <- owid |>
-  filter(country %in% target_countries) |>
-  
-  mutate(country = factor(country, levels = c(
-    "High-income countries",
-    "Upper-middle-income countries",
-    "Lower-middle-income countries",
-    "Low-income countries"
-  )))
-
-table <- target_data |>
-  group_by(country) |>
-  summarize(
-    mean_ghg = mean(ghg_per_capita),
-    median_ghg = quantile(ghg_per_capita, 0.5),
-    sd_ghg = sd(ghg_per_capita)
-    # cor_debt_gdp = cor(gdp, ghg_per_capita)
-  )
-
-table
-library(gt)
-table |>
-  gt() |>
-  tab_header(
-    title = "Income Group vs Per Capita Greenhouse Gas Emissions for Varying Income Groups",
-  ) |>
-  tab_source_note(
-    source_note = "Source: Our World in Data (2026)."
-  ) |>
-  
-  cols_label(
-    country = "Income Group",
-    mean_ghg = "Mean GHG per capita Emissions",
-    median_ghg = "Median GHG per capita Emissions",
-    sd_ghg = "SD of GHG per capita Emissions"
-    #cor_debt_gdp = "Correlation of GHG to GDP"
-  ) |>
-  fmt_number(
-    columns = c(mean_ghg, median_ghg, sd_ghg),
-    decimals = 2
-    #what does c do here
-  ) |>
-  fmt_number(
-    columns = c(sd_ghg),
-    decimals = 1
-  ) |>
-  cols_move_to_start(
-    columns = c(country, mean_ghg, median_ghg, sd_ghg)
-    
-  ) |>
-  cols_align(
-    align = "center",
-    columns = c (country, mean_ghg, median_ghg, sd_ghg)
-    
-  ) -> 
-  fig1
-
-
-fig1
-
+fig1 # display fig1
 ```
 
 ```{r}
@@ -259,17 +182,14 @@ fig1
 library(gt)
 library(gtExtras)
 
-fig1 |> gt_theme_dark()
+fig1 |> gt_theme_nytimes() ->
+  fig1_style
 ```
 
 ```{r}
-normalizePath("table.png")
-gtsave(fig1, filename = "table.png")
-
-normalizePath("table2.png")
-gtsave(fig1, filename = "table2.png")
+gtsave(fig1_style, filename = "table.png")
 ```
 
 ## Summary
 
-Overall, graph 1 underlined the fact that the
+Overall, Graph 1 underlines the fact that countries with a high GDP per capita usually also emit more greenhouse gas per capita regardless of outliers. Although very few countries sit at the midpoint of GHG emissions per capita, they still generally trend higher as they get richer. Graph 2 further clarifies the broad meaning of the statistics by separating the countries into distinct income categories and distinguishing between \$CO\^2\$ emissions and \$CO\^2\$ consumption. While both emissions and consumption still trend higher in the high-income category, by contrasting years where emissions declined sharply in those countries with their consumption, as well as a noticeable spike in middle-income emissions afterwards, we can tell that consumption in high-income countries are often offloaded to lower income countries. Graph 3 demonstrates the mean, median and standard deviations of emissions for countries in each income category, and while in all categories the disparities between the mean and median are not particularly extreme, the standard deviation of emissions per capita in both low and high-income countries show the most significant differences, likely due to the extremes of developmental levels on each end.

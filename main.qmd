@@ -180,14 +180,16 @@ fig1 # display fig1
 ```{r}
 
 library(gt)
-library(gtExtras)
+library(gtExtras) #load libraries
 
-fig1 |> gt_theme_nytimes() ->
+fig1 |> gt_theme_nytimes() -> #set fig1 to nytimes theme
   fig1_style
+
+fig1_style #display styled table
 ```
 
 ```{r}
-gtsave(fig1_style, filename = "table.png")
+gtsave(fig1_style, filename = "table.png") #save to project folder as table.png
 ```
 
 ## Summary

@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>ECON 227 Final Project: Income vs Emissions</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="main_files/libs/clipboard/clipboard.min.js"></script>
+<script src="main_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="main_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="main_files/libs/quarto-html/popper.min.js"></script>
+<script src="main_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="main_files/libs/quarto-html/anchor.min.js"></script>
+<link href="main_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="main_files/libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="main_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="main_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="main_files/libs/bootstrap/bootstrap-215b371544c282197b31c8aa00ce3677.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">ECON 227 Final Project: Income vs Emissions</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Names</strong>: Narane Ramprasad, Terry Tran, Jeremy Lai</p>
+<p><strong>Research Question</strong>: Using Our World In Data emissions data, we want to investigate what type of relationship, if any, exists between income (measured in GDP per capita) and various measures of per capita greenhouse gas emissions for different countries. We want to explore trends both within a country (over time), and between countries with varying income levels.</p>
+<p>In order to answer this research question, we needed data on various measures of per capita emissions for different countries, and we needed GDP per capita. Firstly, we downloaded the data from the OWID GitHub (Our World in Data, 2026). Then, we decided to explore the Our World In Data table:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse) <span class="co"># we used tidyverse for data cleaning &amp; graphs (Wickham et al., 2019)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.1     ✔ readr     2.2.0
+✔ forcats   1.0.1     ✔ stringr   1.6.0
+✔ ggplot2   4.0.3     ✔ tibble    3.3.1
+✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+✔ purrr     1.2.2     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>owid <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"owid-co2-data.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Rows: 50411 Columns: 79
+── Column specification ────────────────────────────────────────────────────────
+Delimiter: ","
+chr  (2): country, iso_code
+dbl (77): year, population, gdp, cement_co2, cement_co2_per_capita, co2, co2...
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>owid</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 50,411 × 79
+   country      year iso_code population   gdp cement_co2 cement_co2_per_capita
+   &lt;chr&gt;       &lt;dbl&gt; &lt;chr&gt;         &lt;dbl&gt; &lt;dbl&gt;      &lt;dbl&gt;                 &lt;dbl&gt;
+ 1 Afghanistan  1750 AFG         2802560    NA          0                     0
+ 2 Afghanistan  1751 AFG              NA    NA          0                    NA
+ 3 Afghanistan  1752 AFG              NA    NA          0                    NA
+ 4 Afghanistan  1753 AFG              NA    NA          0                    NA
+ 5 Afghanistan  1754 AFG              NA    NA          0                    NA
+ 6 Afghanistan  1755 AFG              NA    NA          0                    NA
+ 7 Afghanistan  1756 AFG              NA    NA          0                    NA
+ 8 Afghanistan  1757 AFG              NA    NA          0                    NA
+ 9 Afghanistan  1758 AFG              NA    NA          0                    NA
+10 Afghanistan  1759 AFG              NA    NA          0                    NA
+# ℹ 50,401 more rows
+# ℹ 72 more variables: co2 &lt;dbl&gt;, co2_growth_abs &lt;dbl&gt;, co2_growth_prct &lt;dbl&gt;,
+#   co2_including_luc &lt;dbl&gt;, co2_including_luc_growth_abs &lt;dbl&gt;,
+#   co2_including_luc_growth_prct &lt;dbl&gt;, co2_including_luc_per_capita &lt;dbl&gt;,
+#   co2_including_luc_per_gdp &lt;dbl&gt;, co2_including_luc_per_unit_energy &lt;dbl&gt;,
+#   co2_per_capita &lt;dbl&gt;, co2_per_gdp &lt;dbl&gt;, co2_per_unit_energy &lt;dbl&gt;,
+#   coal_co2 &lt;dbl&gt;, coal_co2_per_capita &lt;dbl&gt;, consumption_co2 &lt;dbl&gt;, …</code></pre>
+</div>
+</div>
+<p>As we saw, our world in data had far too many columns. If we used all of these columns, our data analysis would take far too long, and it would be fairly ineffective. So, we decided to cut down on the number of columns.</p>
+<p>This is panel data since it tracks statistics for multiple countries over time.</p>
+<p>We ultimately chose 9 columns from the data set. 4 of these were direct measures of per capita emissions:</p>
+<p>1) Per capita <span class="math inline">\(CO_2\)</span> emissions (quantitative data)</p>
+<p>2) Per capita Consumption <span class="math inline">\(CO_2\)</span> emissions (this measure calculates emissions based on where the final product of the emissions is used (Ritchie et al., 2023)) (quantitative data)</p>
+<p>3) Per capita Greenhouse Gas Emissions. (quantitative data)</p>
+<p>4) Per capita Greenhouse Gas Emissions excluding LULUCF. (quantitative data)</p>
+<p>The other 5 columns are necessary for data analysis (year, iso code, country, population, and GDP). We needed both GDP and population in order to calculate GDP per capita, the other important measure that we needed to answer our research question. Additionally, we chose to only use data from after 1900, because there are a lot of NA cells before 1900. Before 1900, data collection for emissions was quite rare. They are all quantitative data since they all use numbers to describe measurable information.</p>
+<p>Many of the column categories under countries were non-country entities that we didn’t want/need to analyse. For example, there was specific data about continents, which isn’t directly pertinent to our research question. There was also data from island territories, sub-country categories, and industries that we removed.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>owid <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"owid-co2-data.csv"</span>) <span class="co"># this reads in the data .csv file</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Rows: 50411 Columns: 79
+── Column specification ────────────────────────────────────────────────────────
+Delimiter: ","
+chr  (2): country, iso_code
+dbl (77): year, population, gdp, cement_co2, cement_co2_per_capita, co2, co2...
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>owid <span class="ot">&lt;-</span> owid <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    country, iso_code, year, population, gdp, <span class="co"># We selected for the columns we needed</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    co2_per_capita,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    consumption_co2_per_capita,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    ghg_per_capita,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    ghg_excluding_lucf_per_capita</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>owid <span class="ot">&lt;-</span> owid<span class="sc">|&gt;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">gdp_per_capita =</span> gdp <span class="sc">/</span> population) <span class="sc">|&gt;</span> <span class="fu">filter</span>(year <span class="sc">&gt;=</span> <span class="st">"1900"</span>) <span class="co"># we created the gdp_per_capita column by dividing gdp by population</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>owid <span class="ot">&lt;-</span> owid <span class="sc">|&gt;</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>        <span class="fu">filter</span>(country <span class="sc">!=</span> <span class="st">"Africa"</span>, country <span class="sc">!=</span> <span class="st">"Africa (GCP)"</span>, country <span class="sc">!=</span> <span class="st">"Antarctica"</span>, country <span class="sc">!=</span> <span class="st">"Asia"</span>, country <span class="sc">!=</span> <span class="st">"Asia (GCP)"</span>, country <span class="sc">!=</span><span class="st">"Asia (excl. China and India)"</span>, country <span class="sc">!=</span> <span class="st">"Bonaire Sint Eustatius and Saba"</span>, country <span class="sc">!=</span> <span class="st">"British Virgin Islands"</span>, country <span class="sc">!=</span> <span class="st">"Christmas Island"</span>, country <span class="sc">!=</span> <span class="st">"Cook Islands"</span>, country <span class="sc">!=</span> <span class="st">"Curacao"</span>, country <span class="sc">!=</span> <span class="st">"Europe"</span>, country <span class="sc">!=</span> <span class="st">"Europe (GCP)"</span>, country <span class="sc">!=</span> <span class="st">"Europe (excl. EU-27)"</span>, country <span class="sc">!=</span> <span class="st">"Europe (excl. EU-28)"</span>, country <span class="sc">!=</span> <span class="st">"European Union (28)"</span>, country <span class="sc">!=</span> <span class="st">"Faroe Islands"</span>, country <span class="sc">!=</span> <span class="st">"French Polynesia"</span>, country <span class="sc">!=</span> <span class="st">"Greenland"</span>, country <span class="sc">!=</span> <span class="st">"International aviation"</span>, country <span class="sc">!=</span> <span class="st">"International shipping"</span>, country <span class="sc">!=</span> <span class="st">"Kuwaiti Oil Fires"</span>, country <span class="sc">!=</span> <span class="st">"Kuwaiti Oil Fires (GCP)"</span>, country <span class="sc">!=</span> <span class="st">"Middle East (GCP)"</span>, country <span class="sc">!=</span> <span class="st">"Montserrat"</span>, country <span class="sc">!=</span> <span class="st">"New Caledonia"</span>, country <span class="sc">!=</span> <span class="st">"Niue"</span>, country <span class="sc">!=</span> <span class="st">"Non-OECD (GCP)"</span>, country <span class="sc">!=</span> <span class="st">"North America (GCP)"</span>, country <span class="sc">!=</span> <span class="st">"North America (excl. USA)"</span>, country <span class="sc">!=</span> <span class="st">"OECD (GCP)"</span>, country <span class="sc">!=</span> <span class="st">"OECD (Jones et al.)"</span>, country <span class="sc">!=</span> <span class="st">"Oceania (GCP)"</span>, country <span class="sc">!=</span> <span class="st">"Ryukyu Islands"</span>, country <span class="sc">!=</span> <span class="st">"Ryukyu Islands (GCP)"</span>, country <span class="sc">!=</span> <span class="st">"Saint Helena"</span>, country <span class="sc">!=</span> <span class="st">"Saint Pierre and Miquelon"</span>, country <span class="sc">!=</span> <span class="st">"Sint Maarten (Dutch part)"</span>, country <span class="sc">!=</span> <span class="st">"South America (GCP)"</span>, country <span class="sc">!=</span> <span class="st">"Wallis and Futuna"</span>, country <span class="sc">!=</span> <span class="st">"World"</span>, country <span class="sc">!=</span> <span class="st">"Central America (GCP)"</span>) <span class="co"># we filtered out all the continent, sub-country, and other non-country entities/categories included in the country column.</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="fu">view</span>(owid) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Our data is now more organised, but we can still take further steps to reduce the amount of data that we need to manage. For example, we’ve already calculated GDP per capita, which means we don’t need population or gdp anymore. So we can remove that from the data.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>owid <span class="ot">&lt;-</span> owid <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>        <span class="fu">select</span>(country, iso_code, year, co2_per_capita, consumption_co2_per_capita, ghg_per_capita, gdp_per_capita, ghg_excluding_lucf_per_capita) <span class="co"># we no longer need population or GDP anymore, so we removed that from the data frame. </span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">view</span>(owid)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Now, it is time to make the graphs. Firstly, we decided to make a graph that compares GDP per capita and GHG per capita for a given year. The simplest way to compare 2 quantitative variables is usually a scatterplot. We chose the year 2015 because more recent years had missing data for some countries, and earlier years are both less useful and also tend to have more missing data. We used geom_smooth(“lm”) to create a line of best fit that was calculated via linear regression (Li, 2020). We also log - scaled the graph to make it look better and easier to analyse.</p>
+<section id="graph-1---gdp-per-capita-vs.-ghg-emissions-per-capita-by-country-narane" class="level2">
+<h2 class="anchored" data-anchor-id="graph-1---gdp-per-capita-vs.-ghg-emissions-per-capita-by-country-narane">Graph 1 - GDP per Capita vs.&nbsp;GHG Emissions per Capita by Country (Narane)</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">scipen =</span> <span class="dv">999</span>) <span class="co"># this removes any scientific notation (Anthropic, 2026a)</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>owid_scatterplot_1 <span class="ot">&lt;-</span> owid <span class="sc">|&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2015</span>) <span class="sc">|&gt;</span> <span class="co"># Filter to only get data from 2015</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> gdp_per_capita, <span class="at">y =</span> ghg_per_capita)) <span class="sc">+</span> <span class="co"># We designated GDP per capita to the x axis and greenhouse gas emissions per capita to the y axis</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span> <span class="co"># this tells R to make a scatterplot</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>) <span class="sc">+</span> <span class="co"># this tells R to make a line of best fit with linear regression</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">scale_x_log10</span>() <span class="sc">+</span> <span class="co"># log-scales the x-axis. All the values were squished at the bottom - left before scaling.</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">scale_y_log10</span>() <span class="sc">+</span><span class="co"># log scales the y-axis. ALl the values were squished at the bottom - left before scaling. </span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"GDP per Capita (2011 international $)"</span>, <span class="co"># labels for axis, title, subtitle and caption</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>                              <span class="at">y =</span> <span class="st">"Greenhouse Gas Emissions per Capita (Metric Tons)"</span>, </span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>                              <span class="at">title =</span> <span class="st">"GDP per Capita vs. GHG Emissions per Capita by Country,  2015"</span>, <span class="at">subtitle =</span> <span class="st">"Both axes on log scales."</span>, <span class="at">caption =</span> <span class="st">"Source: Our World In Data (2026)"</span>) <span class="sc">+</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="co"># gets rid of grey background</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>                          </span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>owid_scatterplot_1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`geom_smooth()` using formula = 'y ~ x'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Removed 49 rows containing non-finite outside the scale range
+(`stat_smooth()`).</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Removed 49 rows containing missing values or values outside the scale range
+(`geom_point()`).</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="main_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>graph1_data <span class="ot">&lt;-</span> owid <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2015</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(gdp_per_capita) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(ghg_per_capita)) <span class="co"># keep only countries that have both values</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>graph1_data <span class="sc">|&gt;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">correlation =</span> <span class="fu">cor</span>(<span class="fu">log10</span>(gdp_per_capita), <span class="fu">log10</span>(ghg_per_capita))) <span class="co"># correlation on log scales like Graph 1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 1
+  correlation
+        &lt;dbl&gt;
+1       0.716</code></pre>
+</div>
+</div>
+<p>Above, it can be seen that there is a strong positive correlation between GDP per capita and GHG per capita on log scales of 0.716, n = 164 countries.</p>
+</section>
+<section id="graph-2---co2-emissions-per-capita-by-country-income-group-narane" class="level2">
+<h2 class="anchored" data-anchor-id="graph-2---co2-emissions-per-capita-by-country-income-group-narane">Graph 2 - CO2 Emissions Per Capita By Country Income Group (Narane)</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>owid_scatterplot_2 <span class="ot">&lt;-</span> owid <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(country <span class="sc">==</span> <span class="st">"High-income countries"</span> <span class="sc">|</span> country <span class="sc">==</span> <span class="st">"Low-income countries"</span> <span class="sc">|</span> country <span class="sc">==</span> <span class="st">"Lower-middle-income countries"</span> <span class="sc">|</span> country <span class="sc">==</span> <span class="st">"Upper-middle-income countries"</span>) <span class="sc">|&gt;</span> <span class="co"># select the different income categories under the country column</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">&gt;=</span> <span class="dv">1990</span>) <span class="sc">|&gt;</span> <span class="co"># filters for years after 1990</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> year, <span class="at">colour =</span> country)) <span class="sc">+</span> <span class="co"># plot with year on x-axis and colour on the y-axis</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> co2_per_capita)) <span class="sc">+</span> <span class="co"># line plots of CO2 per capita</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> consumption_co2_per_capita), <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span> <span class="co"># line plots of consumption CO2 per capita.</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Year"</span>, <span class="co"># axis, title, subtitle, and caption labels</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"CO2 Emissions per Capita (Metric Tons)"</span>,</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"CO2 Emissions per Capita by Country Income Group (1990-2025)"</span>,</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">colour =</span> <span class="st">"Income Category Colour"</span>, </span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Solid-line = production-based calculations, dashed-line = consumption-based calculations."</span>,</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>       <span class="at">caption =</span> <span class="st">"Source: Our World In Data (2026)"</span>) <span class="sc">+</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>        <span class="fu">theme_minimal</span>()</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>owid_scatterplot_2 <span class="co"># (Timbers et al., 2026)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Removed 4 rows containing missing values or values outside the scale range
+(`geom_line()`).</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="main_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Next, we can make a plot comparing changes in GDP per capita and emissions over time for different countries:</p>
+</section>
+<section id="graph-3---gdp-per-capita-vs.-co2-per-capita-over-time-jeremy" class="level2">
+<h2 class="anchored" data-anchor-id="graph-3---gdp-per-capita-vs.-co2-per-capita-over-time-jeremy">Graph 3 - GDP Per Capita vs.&nbsp;CO2 Per Capita Over Time (Jeremy)</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggrepel)<span class="co"># make labels repel (Anthropic, 2026c)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'ggrepel' was built under R version 4.6.2</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>plot <span class="ot">&lt;-</span> owid <span class="sc">|&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(country <span class="sc">==</span> <span class="st">"Canada"</span>, year <span class="sc">%in%</span> <span class="fu">c</span>(<span class="fu">seq</span>(<span class="dv">1900</span>, <span class="dv">2020</span>, <span class="at">by =</span> <span class="dv">10</span>), <span class="dv">2022</span>)) <span class="sc">|&gt;</span> <span class="co"># filter for Canada, and this also gets the beginning of the decade years from 1900 and 2020 (ie 1900, 1910, etc.). Also gets the year 2022. </span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> gdp_per_capita, <span class="at">y =</span> co2_per_capita , <span class="at">label =</span> year)) <span class="sc">+</span> <span class="co"># plot with gdp per capita on the x-axis and CO2 per capita on the y-axis</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="dv">1</span>) <span class="sc">+</span> <span class="co"># creates scatterplot</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_path</span>() <span class="sc">+</span> <span class="co"># connects the values in order</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>() <span class="sc">+</span> <span class="co"># log scales x axis</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_log10</span>() <span class="sc">+</span> <span class="co"># log scales y axis</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text_repel</span>(<span class="at">min.segment.length =</span> <span class="cn">Inf</span>, <span class="at">seed =</span> <span class="dv">1</span>) <span class="sc">+</span> <span class="co"># Puts the year name next to its point. (Anthropic, 2026d)</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># axis, title, subtitle labels</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"GDP per capita  (2011 international $)"</span>, <span class="at">y =</span> <span class="st">"CO2 per capita (Metric Tons) "</span>, <span class="at">title =</span> <span class="st">"GDP per  Capita vs CO2 per Capita over time"</span>, <span class="at">subtitle =</span> <span class="st">"Canada, Both axes on log scales"</span>, <span class="at">caption =</span> <span class="st">"Source: Our World In Data (2026)"</span>)  <span class="sc">+</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="fu">theme_minimal</span>()</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>plot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="main_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="table-1---per-capita-greenhouse-gas-emissions-for-varying-income-groups-terry" class="level2">
+<h2 class="anchored" data-anchor-id="table-1---per-capita-greenhouse-gas-emissions-for-varying-income-groups-terry">Table 1 - Per Capita Greenhouse Gas Emissions for Varying Income Groups (Terry)</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gt) <span class="co"># load gt library</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'gt' was built under R version 4.6.2</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>income_levels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"High-income countries"</span>, <span class="st">"Upper-middle-income countries"</span>, <span class="st">"Lower-middle-income countries"</span>, <span class="st">"Low-income countries"</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>) <span class="co"># creates vector of strings of each income level</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>target_data <span class="ot">&lt;-</span> owid <span class="sc">|&gt;</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(country <span class="sc">%in%</span> income_levels) <span class="sc">|&gt;</span> <span class="co">#filters for rows of income levels only, discards countries and other non-income-level aggregates</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(ghg_per_capita) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(ghg_excluding_lucf_per_capita)) <span class="sc">|&gt;</span> <span class="co">#filters for rows that have both values for ghg_per_capita and ghg_excluding_lucf_per_capita</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">country =</span> <span class="fu">factor</span>(country, <span class="at">levels =</span> income_levels)) <span class="co">#creates categories so it sorts in the order High-income countries, Upper-middle-income countries, Lower-middle-income countries, Low-income countries</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>table <span class="ot">&lt;-</span> target_data <span class="sc">|&gt;</span></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(country) <span class="sc">|&gt;</span> <span class="co">#sorts rows into groups</span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>( <span class="co">#so this calculates each group separately</span></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_ghg =</span> <span class="fu">mean</span>(ghg_per_capita), <span class="co">#set mean_ghg to the mean average of ghg_per_capita</span></span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_ghg =</span> <span class="fu">sd</span>(ghg_per_capita), <span class="co"># set sd_ghg to the standard deviation of ghg_per_capita</span></span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_ghg_no_lulucf =</span> <span class="fu">mean</span>(ghg_excluding_lucf_per_capita), <span class="co"># set mean_ghg_no_lulucf to mean average of ghg_excluding_lucf_per_capita</span></span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_ghg_no_lulucf =</span> <span class="fu">sd</span>(ghg_excluding_lucf_per_capita)) <span class="co"># set sd_ghg_no_lulucf to standard deviation of ghg_excluding_lucf_per_capita</span></span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a>table <span class="sc">|&gt;</span></span>
+<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span> <span class="co"># make table a gt table</span></span>
+<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_header</span>( <span class="co"># add header</span></span>
+<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Per Capita Greenhouse Gas Emissions for Varying Income Groups (1900-2024)"</span>, <span class="co"># set title to Per Capita Greenhouse Gas Emissions for Varying Income Groups</span></span>
+<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb24-22"><a href="#cb24-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_style</span>( <span class="co"># change table style (Anthropic, 2026b)</span></span>
+<span id="cb24-23"><a href="#cb24-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">style =</span> <span class="fu">cell_text</span>(<span class="at">v_align =</span> <span class="st">"middle"</span>), <span class="co"># vertically align text center</span></span>
+<span id="cb24-24"><a href="#cb24-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">locations =</span> <span class="fu">cells_column_labels</span>(<span class="at">columns =</span> country) <span class="co"># apply style to header row, country column only </span></span>
+<span id="cb24-25"><a href="#cb24-25" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb24-26"><a href="#cb24-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_spanner</span>(<span class="at">label =</span> <span class="st">"With LULUCF"</span>, <span class="at">columns =</span> <span class="fu">c</span>(mean_ghg, sd_ghg)) <span class="sc">|&gt;</span> <span class="co"># add tab spanner with label "With LULUCF" over cols mean_ghg, sd_ghg</span></span>
+<span id="cb24-27"><a href="#cb24-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_spanner</span>(<span class="at">label =</span> <span class="st">"Without LULUCF"</span>, <span class="at">columns =</span> <span class="fu">c</span>(mean_ghg_no_lulucf, sd_ghg_no_lulucf)) <span class="sc">|&gt;</span> <span class="co"># add tab spanner with label "Without LULUCF" over cols mean_ghg_no_lulucf, sd_ghg_no_lulucf</span></span>
+<span id="cb24-28"><a href="#cb24-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-29"><a href="#cb24-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_source_note</span>(</span>
+<span id="cb24-30"><a href="#cb24-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">source_note =</span> <span class="st">"Source: Our World in Data (2026). LULUCF = Land use, land-use change and forestry"</span>) <span class="sc">|&gt;</span> <span class="co">#adds source note</span></span>
+<span id="cb24-31"><a href="#cb24-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>( <span class="co">#sets the displayed column labels/headers for every column</span></span>
+<span id="cb24-32"><a href="#cb24-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">country =</span> <span class="st">"Income Group"</span>,</span>
+<span id="cb24-33"><a href="#cb24-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_ghg =</span> <span class="st">"Mean"</span>,</span>
+<span id="cb24-34"><a href="#cb24-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_ghg =</span> <span class="st">"SD"</span>,</span>
+<span id="cb24-35"><a href="#cb24-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_ghg_no_lulucf =</span> <span class="st">"Mean"</span>,</span>
+<span id="cb24-36"><a href="#cb24-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_ghg_no_lulucf =</span> <span class="st">"SD"</span></span>
+<span id="cb24-37"><a href="#cb24-37" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb24-38"><a href="#cb24-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fmt_number</span>(</span>
+<span id="cb24-39"><a href="#cb24-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">columns =</span> <span class="fu">c</span>(mean_ghg, sd_ghg, mean_ghg_no_lulucf, sd_ghg_no_lulucf), <span class="co">#applies format to these columns</span></span>
+<span id="cb24-40"><a href="#cb24-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">decimals =</span> <span class="dv">2</span> <span class="co">#sets precision to 2 decimals</span></span>
+<span id="cb24-41"><a href="#cb24-41" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb24-42"><a href="#cb24-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_move_to_start</span>(</span>
+<span id="cb24-43"><a href="#cb24-43" aria-hidden="true" tabindex="-1"></a>    <span class="at">columns =</span> <span class="fu">c</span>(country, mean_ghg, sd_ghg, mean_ghg_no_lulucf, sd_ghg_no_lulucf) <span class="co">#sets columnn order, start to end</span></span>
+<span id="cb24-44"><a href="#cb24-44" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb24-45"><a href="#cb24-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_align</span>( </span>
+<span id="cb24-46"><a href="#cb24-46" aria-hidden="true" tabindex="-1"></a>    <span class="at">align =</span> <span class="st">"center"</span>, <span class="co">#align text center horizontally</span></span>
+<span id="cb24-47"><a href="#cb24-47" aria-hidden="true" tabindex="-1"></a>    <span class="at">columns =</span> <span class="fu">c</span>(country, mean_ghg, sd_ghg, mean_ghg_no_lulucf, sd_ghg_no_lulucf)) <span class="ot">-&gt;</span> <span class="co">#applies align to these columns</span></span>
+<span id="cb24-48"><a href="#cb24-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-49"><a href="#cb24-49" aria-hidden="true" tabindex="-1"></a>  fig1 <span class="co">#save as fig1</span></span>
+<span id="cb24-50"><a href="#cb24-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-51"><a href="#cb24-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-52"><a href="#cb24-52" aria-hidden="true" tabindex="-1"></a>fig1 <span class="co"># display fig1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="kvlsfsrepy" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#kvlsfsrepy table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#kvlsfsrepy thead, #kvlsfsrepy tbody, #kvlsfsrepy tfoot, #kvlsfsrepy tr, #kvlsfsrepy td, #kvlsfsrepy th {
+  border-style: none;
+}
+
+#kvlsfsrepy p {
+  margin: 0;
+  padding: 0;
+}
+
+#kvlsfsrepy .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#kvlsfsrepy .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#kvlsfsrepy .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#kvlsfsrepy .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#kvlsfsrepy .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#kvlsfsrepy .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#kvlsfsrepy .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#kvlsfsrepy .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#kvlsfsrepy .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#kvlsfsrepy .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#kvlsfsrepy .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#kvlsfsrepy .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#kvlsfsrepy .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#kvlsfsrepy .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#kvlsfsrepy .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#kvlsfsrepy .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#kvlsfsrepy .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#kvlsfsrepy .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#kvlsfsrepy .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#kvlsfsrepy .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#kvlsfsrepy .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#kvlsfsrepy .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#kvlsfsrepy .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#kvlsfsrepy .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#kvlsfsrepy .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#kvlsfsrepy .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#kvlsfsrepy .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#kvlsfsrepy .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#kvlsfsrepy .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#kvlsfsrepy .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#kvlsfsrepy .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#kvlsfsrepy .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#kvlsfsrepy .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#kvlsfsrepy .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#kvlsfsrepy .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#kvlsfsrepy .gt_left {
+  text-align: left;
+}
+
+#kvlsfsrepy .gt_center {
+  text-align: center;
+}
+
+#kvlsfsrepy .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#kvlsfsrepy .gt_font_normal {
+  font-weight: normal;
+}
+
+#kvlsfsrepy .gt_font_bold {
+  font-weight: bold;
+}
+
+#kvlsfsrepy .gt_font_italic {
+  font-style: italic;
+}
+
+#kvlsfsrepy .gt_super {
+  font-size: 65%;
+}
+
+#kvlsfsrepy .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#kvlsfsrepy .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#kvlsfsrepy .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#kvlsfsrepy .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#kvlsfsrepy .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#kvlsfsrepy .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#kvlsfsrepy .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#kvlsfsrepy .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#kvlsfsrepy div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="gt_heading header">
+<td colspan="5" class="gt_heading gt_title gt_font_normal gt_bottom_border">Per Capita Greenhouse Gas Emissions for Varying Income Groups (1900-2024)</td>
+</tr>
+<tr class="gt_col_headings gt_spanner_row even">
+<th rowspan="2" id="country" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" style="vertical-align: middle" scope="col">Income Group</th>
+<th colspan="2" id="With-LULUCF" class="gt_center gt_columns_top_border gt_column_spanner_outer" data-quarto-table-cell-role="th" scope="colgroup"><div class="gt_column_spanner">
+With LULUCF
+</div></th>
+<th colspan="2" id="Without-LULUCF" class="gt_center gt_columns_top_border gt_column_spanner_outer" data-quarto-table-cell-role="th" scope="colgroup"><div class="gt_column_spanner">
+Without LULUCF
+</div></th>
+</tr>
+<tr class="gt_col_headings header">
+<th id="mean_ghg" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Mean</th>
+<th id="sd_ghg" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">SD</th>
+<th id="mean_ghg_no_lulucf" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Mean</th>
+<th id="sd_ghg_no_lulucf" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">SD</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_center" headers="country">High-income countries</td>
+<td class="gt_row gt_center" headers="mean_ghg">13.26</td>
+<td class="gt_row gt_center" headers="sd_ghg">2.14</td>
+<td class="gt_row gt_center" headers="mean_ghg_no_lulucf">9.99</td>
+<td class="gt_row gt_center" headers="sd_ghg_no_lulucf">3.44</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_center" headers="country">Upper-middle-income countries</td>
+<td class="gt_row gt_center" headers="mean_ghg">5.53</td>
+<td class="gt_row gt_center" headers="sd_ghg">1.61</td>
+<td class="gt_row gt_center" headers="mean_ghg_no_lulucf">2.51</td>
+<td class="gt_row gt_center" headers="sd_ghg_no_lulucf">2.04</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_center" headers="country">Lower-middle-income countries</td>
+<td class="gt_row gt_center" headers="mean_ghg">2.75</td>
+<td class="gt_row gt_center" headers="sd_ghg">0.46</td>
+<td class="gt_row gt_center" headers="mean_ghg_no_lulucf">0.78</td>
+<td class="gt_row gt_center" headers="sd_ghg_no_lulucf">0.48</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_center" headers="country">Low-income countries</td>
+<td class="gt_row gt_center" headers="mean_ghg">4.08</td>
+<td class="gt_row gt_center" headers="sd_ghg">1.76</td>
+<td class="gt_row gt_center" headers="mean_ghg_no_lulucf">0.66</td>
+<td class="gt_row gt_center" headers="sd_ghg_no_lulucf">0.30</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_sourcenotes odd">
+<td colspan="5" class="gt_sourcenote">Source: Our World in Data (2026). LULUCF = Land use, land-use change and forestry</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gt)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtExtras) <span class="co">#load libraries</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'gtExtras' was built under R version 4.6.2</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>fig1 <span class="sc">|&gt;</span> <span class="fu">gt_theme_nytimes</span>() <span class="ot">-&gt;</span> <span class="co">#set fig1 to nytimes theme</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  fig1_style</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>fig1_style <span class="co">#display styled table</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="hidocdjlkf" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>@import url("https://fonts.googleapis.com/css2?family=Source+Sans+Pro:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Source+Sans+Pro:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+#hidocdjlkf table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#hidocdjlkf thead, #hidocdjlkf tbody, #hidocdjlkf tfoot, #hidocdjlkf tr, #hidocdjlkf td, #hidocdjlkf th {
+  border-style: none;
+}
+
+#hidocdjlkf p {
+  margin: 0;
+  padding: 0;
+}
+
+#hidocdjlkf .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#hidocdjlkf .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#hidocdjlkf .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#hidocdjlkf .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#hidocdjlkf .gt_heading {
+  background-color: #FFFFFF;
+  text-align: left;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#hidocdjlkf .gt_bottom_border {
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hidocdjlkf .gt_col_headings {
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: none;
+  border-bottom-width: 1px;
+  border-bottom-color: #334422;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#hidocdjlkf .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 12px;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#hidocdjlkf .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 12px;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#hidocdjlkf .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#hidocdjlkf .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#hidocdjlkf .gt_column_spanner {
+  border-bottom-style: none;
+  border-bottom-width: 1px;
+  border-bottom-color: #334422;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#hidocdjlkf .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#hidocdjlkf .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#hidocdjlkf .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#hidocdjlkf .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#hidocdjlkf .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#hidocdjlkf .gt_row {
+  padding-top: 7px;
+  padding-bottom: 7px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#hidocdjlkf .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hidocdjlkf .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#hidocdjlkf .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#hidocdjlkf .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#hidocdjlkf .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hidocdjlkf .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#hidocdjlkf .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#hidocdjlkf .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hidocdjlkf .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hidocdjlkf .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#hidocdjlkf .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hidocdjlkf .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#hidocdjlkf .gt_table_body {
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #FFFFFF;
+}
+
+#hidocdjlkf .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#hidocdjlkf .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hidocdjlkf .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#hidocdjlkf .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hidocdjlkf .gt_left {
+  text-align: left;
+}
+
+#hidocdjlkf .gt_center {
+  text-align: center;
+}
+
+#hidocdjlkf .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#hidocdjlkf .gt_font_normal {
+  font-weight: normal;
+}
+
+#hidocdjlkf .gt_font_bold {
+  font-weight: bold;
+}
+
+#hidocdjlkf .gt_font_italic {
+  font-style: italic;
+}
+
+#hidocdjlkf .gt_super {
+  font-size: 65%;
+}
+
+#hidocdjlkf .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#hidocdjlkf .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#hidocdjlkf .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#hidocdjlkf .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#hidocdjlkf .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#hidocdjlkf .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#hidocdjlkf .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#hidocdjlkf .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#hidocdjlkf div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="gt_heading header">
+<td colspan="5" class="gt_heading gt_title gt_font_normal gt_bottom_border" style="font-family: 'Libre Franklin'; font-weight: 800">Per Capita Greenhouse Gas Emissions for Varying Income Groups (1900-2024)</td>
+</tr>
+<tr class="gt_col_headings gt_spanner_row even">
+<th rowspan="2" id="country" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" style="vertical-align: middle; color: #A9A9A9; font-family: 'Source Sans Pro'; text-transform: uppercase" scope="col">Income Group</th>
+<th colspan="2" id="With-LULUCF" class="gt_center gt_columns_top_border gt_column_spanner_outer" data-quarto-table-cell-role="th" scope="colgroup"><div class="gt_column_spanner">
+With LULUCF
+</div></th>
+<th colspan="2" id="Without-LULUCF" class="gt_center gt_columns_top_border gt_column_spanner_outer" data-quarto-table-cell-role="th" scope="colgroup"><div class="gt_column_spanner">
+Without LULUCF
+</div></th>
+</tr>
+<tr class="gt_col_headings header">
+<th id="mean_ghg" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" style="color: #A9A9A9; font-family: 'Source Sans Pro'; text-transform: uppercase" scope="col">Mean</th>
+<th id="sd_ghg" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" style="color: #A9A9A9; font-family: 'Source Sans Pro'; text-transform: uppercase" scope="col">SD</th>
+<th id="mean_ghg_no_lulucf" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" style="color: #A9A9A9; font-family: 'Source Sans Pro'; text-transform: uppercase" scope="col">Mean</th>
+<th id="sd_ghg_no_lulucf" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" style="color: #A9A9A9; font-family: 'Source Sans Pro'; text-transform: uppercase" scope="col">SD</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_center" headers="country" style="font-family: 'Source Sans Pro'; font-weight: 400">High-income countries</td>
+<td class="gt_row gt_center" headers="mean_ghg" style="font-family: 'Source Sans Pro'; font-weight: 400">13.26</td>
+<td class="gt_row gt_center" headers="sd_ghg" style="font-family: 'Source Sans Pro'; font-weight: 400">2.14</td>
+<td class="gt_row gt_center" headers="mean_ghg_no_lulucf" style="font-family: 'Source Sans Pro'; font-weight: 400">9.99</td>
+<td class="gt_row gt_center" headers="sd_ghg_no_lulucf" style="font-family: 'Source Sans Pro'; font-weight: 400">3.44</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_center" headers="country" style="font-family: 'Source Sans Pro'; font-weight: 400">Upper-middle-income countries</td>
+<td class="gt_row gt_center" headers="mean_ghg" style="font-family: 'Source Sans Pro'; font-weight: 400">5.53</td>
+<td class="gt_row gt_center" headers="sd_ghg" style="font-family: 'Source Sans Pro'; font-weight: 400">1.61</td>
+<td class="gt_row gt_center" headers="mean_ghg_no_lulucf" style="font-family: 'Source Sans Pro'; font-weight: 400">2.51</td>
+<td class="gt_row gt_center" headers="sd_ghg_no_lulucf" style="font-family: 'Source Sans Pro'; font-weight: 400">2.04</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_center" headers="country" style="font-family: 'Source Sans Pro'; font-weight: 400">Lower-middle-income countries</td>
+<td class="gt_row gt_center" headers="mean_ghg" style="font-family: 'Source Sans Pro'; font-weight: 400">2.75</td>
+<td class="gt_row gt_center" headers="sd_ghg" style="font-family: 'Source Sans Pro'; font-weight: 400">0.46</td>
+<td class="gt_row gt_center" headers="mean_ghg_no_lulucf" style="font-family: 'Source Sans Pro'; font-weight: 400">0.78</td>
+<td class="gt_row gt_center" headers="sd_ghg_no_lulucf" style="font-family: 'Source Sans Pro'; font-weight: 400">0.48</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_center" headers="country" style="font-family: 'Source Sans Pro'; font-weight: 400">Low-income countries</td>
+<td class="gt_row gt_center" headers="mean_ghg" style="font-family: 'Source Sans Pro'; font-weight: 400">4.08</td>
+<td class="gt_row gt_center" headers="sd_ghg" style="font-family: 'Source Sans Pro'; font-weight: 400">1.76</td>
+<td class="gt_row gt_center" headers="mean_ghg_no_lulucf" style="font-family: 'Source Sans Pro'; font-weight: 400">0.66</td>
+<td class="gt_row gt_center" headers="sd_ghg_no_lulucf" style="font-family: 'Source Sans Pro'; font-weight: 400">0.30</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_sourcenotes odd">
+<td colspan="5" class="gt_sourcenote">Source: Our World in Data (2026). LULUCF = Land use, land-use change and forestry</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gtsave</span>(fig1_style, <span class="at">filename =</span> <span class="st">"table.png"</span>) <span class="co">#save to project folder as table.png</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>file:///C:/Users/owner/AppData/Local/Temp/Rtmp29maBF/filec87c183d34cc.html screenshot completed</code></pre>
+</div>
+</div>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<p>Overall, Graph 1 shows that countries with a high GDP per capita usually emit more GHG per capita. Graph 2 exemplifies this by separating countries into income groups, distinguishing between production-based and consumption-based CO2 emissions. In high income countries, consumption-based emissions stay above production-based emissions, while the inverse is true for middle-income countries. This suggests that high-income countries have offloaded some emissions behind the goods they consume to lower income countries. Table 1 displays the mean and standard deviations of GHG emissions for each category from 1900-2024, and it separates GHG emissions with LULUCF from GHG emissions without LULUCF. High income groups emit more on average, and low-income countries only disrupt this pattern when LULUCF is included, which suggests that most low-income country emissions come from processes like deforestation as opposed to manufacturing. With a specific example, graph 3 shows that in Canada, the steepest rise in CO₂ emissions occurred between 1900 and 1920, possibly during mass industrialisation. After this period, emissions kept rising slowly before almost flattening in the 1970s. Since about 2010, Canada’s emissions have dropped despite GDP per capita continuing to increase, which could reflect the off-loading of emissions to lower-income countries (as seen in graph 2). Another potential cause of lower per-capita emissions in Canada is the government’s net zero policies and the growth of green tech. One thing to note is that our data establishes a correlation but not causation between the variables. Taking this into account, we can still say that our answer to the research question is that in general, higher-income countries emit more per person.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p>Anthropic. (2026a). Claude [Large language model]. <a href="https://claude.ai/share/12c113f4-ab6d-479e-9ec8-e2db501f5f7c" class="uri">https://claude.ai/share/12c113f4-ab6d-479e-9ec8-e2db501f5f7c</a></p>
+<p>Anthropic. (2026b). Claude [Large language model]. <a href="https://claude.ai/share/7013015a-9169-4757-9ccf-47a86ef90223" class="uri">https://claude.ai/share/7013015a-9169-4757-9ccf-47a86ef90223</a></p>
+<p>Anthropic. (2026c). Claude [Large language model]. <a href="https://claude.ai/share/b265fea6-493e-4f02-b81f-f27c2e78bee3" class="uri">https://claude.ai/share/b265fea6-493e-4f02-b81f-f27c2e78bee3</a></p>
+<p>Anthropic. (2026d). Claude [Large language model]. <a href="https://claude.ai/share/5afe8038-d895-4bde-800a-3d6c28ba0078" class="uri">https://claude.ai/share/5afe8038-d895-4bde-800a-3d6c28ba0078</a></p>
+<p>Li, D. (2020, October 23). Chapter 19 Scatterplots and best fit lines – Two sets. In Basic R guide for NSC statistics. <a href="https://bookdown.org/dli/rguide/scatterplots-and-best-fit-lines-two-sets.html" class="uri">https://bookdown.org/dli/rguide/scatterplots-and-best-fit-lines-two-sets.html</a></p>
+<p>Our World in Data. (2026). Data on CO₂ and greenhouse gas emissions by Our World in Data [Data set]. GitHub. <a href="https://github.com/owid/co2-data" class="uri">https://github.com/owid/co2-data</a></p>
+<p>Ritchie, H., Rosado, P., &amp; Roser, M. (2023). CO₂ and greenhouse gas emissions. Our World in Data. <a href="https://ourworldindata.org/co2-and-greenhouse-gas-emissions" class="uri">https://ourworldindata.org/co2-and-greenhouse-gas-emissions</a></p>
+<p>Timbers, T., Campbell, T., &amp; Lee, M. (2026). Data science: A first introduction (Online ed.). <a href="https://datasciencebook.ca" class="uri">https://datasciencebook.ca</a></p>
+<p>Wickham, H., Averick, M., Bryan, J., Chang, W., McGowan, L. D., François, R., Grolemund, G., Hayes, A., Henry, L., Hester, J., Kuhn, M., Pedersen, T. L., Miller, E., Bache, S. M., Müller, K., Ooms, J., Robinson, D., Seidel, D. P., Spinu, V., … Yutani, H. (2019). Welcome to the tidyverse. Journal of Open Source Software, 4(43), 1686. <a href="https://doi.org/10.21105/joss.01686" class="uri">https://doi.org/10.21105/joss.01686</a></p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

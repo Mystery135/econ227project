@@ -1,4 +1,9 @@
-# ECON 227 Final Project - Income vs Emissions
+---
+title: "ECON 227 Final Project: Income vs Emissions"
+format:
+  html:
+    embed-resources: true
+---
 
 **Names**: Narane Ramprasad, Terry Tran, Jeremy Lai
 
@@ -72,7 +77,7 @@ owid_scatterplot_1 <- owid |>
                             geom_smooth(method = "lm") + # this tells R to make a line of best fit with linear regression
                             scale_x_log10() + # log-scales the x-axis. All the values were squished at the bottom - left before scaling.
                             scale_y_log10() +# log scales the y-axis. ALl the values were squished at the bottom - left before scaling. 
-                            labs(x = "GDP per Capita (2011 $USD)", # labels for axis, title, subtitle and caption
+                            labs(x = "GDP per Capita (2011 international $)", # labels for axis, title, subtitle and caption
                               y = "Greenhouse Gas Emissions per Capita (Metric Tons)", 
                               title = "GDP per Capita vs. GHG Emissions per Capita by Country,  2015", subtitle = "Both axes on log scales.", caption = "Source: Our World In Data (2026)") +
   theme_minimal() # gets rid of grey background
@@ -89,7 +94,7 @@ graph1_data |>
   summarize(correlation = cor(log10(gdp_per_capita), log10(ghg_per_capita))) # correlation on log scales like Graph 1
 ```
 
-Above, it can be seen that there is a strong positive correlation between GDP per capita and GHG per capita on log scales of 0.716.
+Above, it can be seen that there is a strong positive correlation between GDP per capita and GHG per capita on log scales of 0.716, n = 164 countries.
 
 ## Graph 2 - CO2 Emissions Per Capita By Country Income Group (Narane)
 
@@ -104,10 +109,10 @@ owid_scatterplot_2 <- owid |>
        y = "CO2 Emissions per Capita (Metric Tons)",
        title = "CO2 Emissions per Capita by Country Income Group (1990-2025)",
        colour = "Income Category Colour", 
-       subtitle = "Solid-line = production-based calculations, dotted-line = consumption-based calculations.",
+       subtitle = "Solid-line = production-based calculations, dashed-line = consumption-based calculations.",
        caption = "Source: Our World In Data (2026)") +
         theme_minimal()
-owid_scatterplot_2 # Timbers et al. (2026)
+owid_scatterplot_2 # (Timbers et al., 2026)
 ```
 
 Next, we can make a plot comparing changes in GDP per capita and emissions over time for different countries:
@@ -116,7 +121,7 @@ Next, we can make a plot comparing changes in GDP per capita and emissions over 
 
 ```{r}
 
-library(ggrepel)# make labels repel (Anthropic, 2026d)
+library(ggrepel)# make labels repel (Anthropic, 2026c)
 plot <- owid |>
   filter(country == "Canada", year %in% c(seq(1900, 2020, by = 10), 2022)) |> # filter for Canada, and this also gets the beginning of the decade years from 1900 and 2020 (ie 1900, 1910, etc.). Also gets the year 2022. 
   ggplot(aes(x = gdp_per_capita, y = co2_per_capita , label = year)) + # plot with gdp per capita on the x-axis and CO2 per capita on the y-axis
@@ -129,7 +134,7 @@ plot <- owid |>
 
 
   # axis, title, subtitle labels
-  labs(x = "GDP per capita  (2011 $USD)", y = "CO2 per capita (Metric Tons) ", title = "GDP per  Capita vs CO2 per Capita over time", subtitle = "Canada, Both axes on log scales", caption = "Source: Our World In Data (2026)")  +
+  labs(x = "GDP per capita  (2011 international $)", y = "CO2 per capita (Metric Tons) ", title = "GDP per  Capita vs CO2 per Capita over time", subtitle = "Canada, Both axes on log scales", caption = "Source: Our World In Data (2026)")  +
 theme_minimal()
 
   

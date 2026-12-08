@@ -18,9 +18,9 @@ This is panel data since it tracks statistics for multiple countries over time.
 
 We ultimately choose 9 columns from the data set. 4 of these were direct measures of per capita emissions:
 
-1\) Per capita $CO^2$ emissions (quantitative data)
+1\) Per capita $CO_2$ emissions (quantitative data)
 
-2\) Per capita Consumption $CO^2$ emissions (this measure calculates emissions based on where the final product of the emissions is used) (quantitative data)
+2\) Per capita Consumption $CO_2$ emissions (this measure calculates emissions based on where the final product of the emissions is used) (quantitative data)
 
 3\) Per capita Greenhouse Gas Emissions. (quantitative data)
 
@@ -59,7 +59,7 @@ view(owid)
 
 ```
 
-Now, it is time to make the graphs. Firstly, we decided to make a graph that compares GDP per capita and and $CO^2$ per capita for a given year. The simplest way to compare 2 quantitative variables is usually a scatterplot. We chose the year 2015 because more recent years had missing data for some countries, and earlier years are both less useful and also tend to have more missing data. We used geom_smooth("lm") create a line of best fit that was calculated via linear regression. We also log - scaled the graph to make it look better and easier to analyse.
+Now, it is time to make the graphs. Firstly, we decided to make a graph that compares GDP per capita and and $CO_2$ per capita for a given year. The simplest way to compare 2 quantitative variables is usually a scatterplot. We chose the year 2015 because more recent years had missing data for some countries, and earlier years are both less useful and also tend to have more missing data. We used geom_smooth("lm") create a line of best fit that was calculated via linear regression. We also log - scaled the graph to make it look better and easier to analyse.
 
 ## Graph 1 - GDP per Capita vs. GHG Emissions per Capita by Country
 
@@ -123,6 +123,7 @@ plot
 ```
 
 ```{r}
+library(gt) # load gt library
 income_levels <- c("High-income countries", "Upper-middle-income countries", "Lower-middle-income countries", "Low-income countries"
 ) # creates vector of strings of each income level
 
@@ -152,7 +153,7 @@ table |>
   tab_spanner(label = "Without LULUCF", columns = c(mean_ghg_no_lulucf, sd_ghg_no_lulucf)) |> # add tab spanner with label "Without LULUCF" over cols mean_ghg_no_lulucf, sd_ghg_no_lulucf
 
   tab_source_note(
-    source_note = "Source: Our World in Data (2026).") |> #adds source note
+    source_note = "Source: Our World in Data (2026). LULUCF = Land use, land-use change and forestry") |> #adds source note
   cols_label( #sets the displayed column labels/headers for every column
     country = "Income Group",
     mean_ghg = "Mean",
@@ -194,4 +195,18 @@ gtsave(fig1_style, filename = "table.png") #save to project folder as table.png
 
 ## Summary
 
-Overall, Graph 1 underlines the fact that countries with a high GDP per capita usually also emit more greenhouse gas per capita regardless of outliers. Although very few countries sit at the midpoint of GHG emissions per capita, they still generally trend higher as they get richer. Graph 2 further clarifies the broad meaning of the statistics by separating the countries into distinct income categories and distinguishing between \$CO\^2\$ emissions and \$CO\^2\$ consumption. While both emissions and consumption still trend higher in the high-income category, by contrasting years where emissions declined sharply in those countries with their consumption, as well as a noticeable spike in middle-income emissions afterwards, we can tell that consumption in high-income countries are often offloaded to lower income countries. Graph 3 demonstrates the mean, median and standard deviations of emissions for countries in each income category, and while in all categories the disparities between the mean and median are not particularly extreme, the standard deviation of emissions per capita in both low and high-income countries show the most significant differences, likely due to the extremes of developmental levels on each end.
+Overall, Graph 1 underlines the fact that countries with a high GDP per capita usually also emit more greenhouse gas per capita regardless of outliers. Although very few countries sit at the midpoint of GHG emissions per capita, they still generally trend higher as they get richer. Graph 2 further clarifies the broad meaning of the statistics by separating the countries into distinct income categories and distinguishing between $$CO_2$\$ emissions and \$CO\^2\$ consumption. While both emissions and consumption still trend higher in the high-income category, by contrasting years where emissions declined sharply in those countries with their consumption, as well as a noticeable spike in middle-income emissions afterwards, we can tell that consumption in high-income countries are often offloaded to lower income countries. Graph 3 demonstrates the mean, median and standard deviations of emissions for countries in each income category, and while in all categories the disparities between the mean and median are not particularly extreme, the standard deviation of emissions per capita in both low and high-income countries show the most significant differences, likely due to the extremes of developmental levels on each end.
+
+## References
+
+*Claude*. (n.d.-a). Claude. Retrieved December 2, 2026, from https://claude.ai/share/12c113f4-ab6d-479e-9ec8-e2db501f5f7c
+
+*Claude*. (n.d.-b). Claude. Retrieved December 4, 2026, from https://claude.ai/share/7013015a-9169-4757-9ccf-47a86ef90223
+
+Lee, T. T., Trevor Campbell, and Melissa. (n.d.). *About the authors \| data science*. Retrieved December 4, 2026, from https://datasciencebook.ca/about-the-authors.html
+
+Li, D. (n.d.). *Chapter 19 scatterplots and best fit lines—Two sets \| basic r guide for nsc statistics*. Retrieved December 2, 2026, from https://bookdown.org/dli/rguide/scatterplots-and-best-fit-lines-two-sets.html
+
+Our World in Data. (2026). *Owid/co2-data* \[Computer software\]. https://github.com/owid/co2-data (Original work published 2020)
+
+Ritchie, H., Rosado, P., & Roser, M. (2023). Co₂ and greenhouse gas emissions. *Our World in Data*. https://ourworldindata.org/co2-and-greenhouse-gas-emissions

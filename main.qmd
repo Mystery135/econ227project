@@ -4,7 +4,7 @@
 
 **Research Question**: Using Our World In Data emissions data, we want to investigate what type of relationship, if any, exists between income (measured in GDP per capita) and various measures of per capita greenhouse gas emissions for different countries. We want to explore trends both within a country (over time), and between countries with varying income levels.
 
-In order to answer this research question, we needed data on various measures of per capita emissions for different countries, and we needed GDP per capita. Firstly, we downloaded the First, we decided to explore the Our World In Data table:
+In order to answer this research question, we needed data on various measures of per capita emissions for different countries, and we needed GDP per capita. Firstly, we downloaded the data from the OWID GitHub. Then, we decided to explore the Our World In Data table:
 
 ```{r}
 library(tidyverse)
@@ -24,7 +24,7 @@ We ultimately choose 9 columns from the data set. 4 of these were direct measure
 
 3\) Per capita Greenhouse Gas Emissions. (quantitative data)
 
-4\) Per capita Greenhouse Gas Emissions. (quantitative data)
+4\) Per capita Greenhouse Gas Emissions excluding LULUCF. (quantitative data)
 
 The other 5 columns are necessary for data analysis (year, iso code, country, population, and GDP). We needed both GDP and population in order to calculate GDP per capita, the other important measure that we needed to answer our research question. Additionally, we chose to only use data from after 1900, because there are a lot of NAs cells before 1900. Before 1900, data collection for emissions was quite rare. They are all quantitative data since they all use numbers to describe measurable information.
 
@@ -80,6 +80,17 @@ owid_scatterplot_1 <- owid |>
 owid_scatterplot_1
 ```
 
+```{r}
+graph1_data <- owid |>
+  filter(year == 2015) |>
+  filter(!is.na(gdp_per_capita) & !is.na(ghg_per_capita)) # keep only countries that have both values
+
+graph1_data |>
+  summarize(correlation = cor(log10(gdp_per_capita), log10(ghg_per_capita))) # correlation on log scales like Graph 1
+```
+
+Above, it can be seen that is a strong positive correlation between GDP per capita of 0.716.
+
 ## Graph 2 - CO2 Emissions Per Capita By Country Income Group
 
 ```{r}
@@ -91,7 +102,7 @@ owid_scatterplot_2 <- owid |>
   geom_line(aes(y = consumption_co2_per_capita), linetype = "dashed") + # line plots of consumption CO2 per capita.
   labs(x = "Year", # axis, title, subtitle, and caption labels
        y = "CO2 Emissions per Capita (Metric Tons)",
-       title = "CO2 Emissions per Capita by Country Income Group (1990-2024)",
+       title = "CO2 Emissions per Capita by Country Income Group (1990-2025)",
        colour = "Income Category Colour", 
        subtitle = "Solid-line = production-based calculations, dotted-line = consumption-based calculations.",
        caption = "Source: Our World In Data") +
@@ -101,7 +112,7 @@ owid_scatterplot_2
 
 Next, we can make a plot comparing changes in GDP per capita and emissions over time for different countries:
 
-## Graph 3 - GDP per Capita vs GHG per Capita Over Time
+## Graph 3 - GDP Per Capita vs. CO2 Per Capita Over Time
 
 ```{r}
 plot <- owid |>
@@ -121,6 +132,8 @@ theme_minimal()
 plot
 
 ```
+
+## Table 1 - Per Capita Greenhouse Gas Emissions for Varying Income Groups
 
 ```{r}
 library(gt) # load gt library
@@ -143,7 +156,7 @@ table <- target_data |>
 table |>
   gt() |> # make table a gt table
   tab_header( # add header
-    title = "Per Capita Greenhouse Gas Emissions for Varying Income Groups", # set title to Per Capita Greenhouse Gas Emissions for Varying Income Groups
+    title = "Per Capita Greenhouse Gas Emissions for Varying Income Groups (1900-2024)", # set title to Per Capita Greenhouse Gas Emissions for Varying Income Groups
   ) |>
   tab_style( # change table style (used claude)
     style = cell_text(v_align = "middle"), # vertically align text center
@@ -195,20 +208,22 @@ gtsave(fig1_style, filename = "table.png") #save to project folder as table.png
 
 ## Summary
 
-Overall, Graph 1 underlines the fact that countries with a high GDP per capita usually also emit more greenhouse gas per capita regardless of outliers. Although very few countries sit at the midpoint of GHG emissions per capita, they still generally trend higher as they get richer. Graph 2 further clarifies the broad meaning of the statistics by separating the countries into distinct income categories and distinguishing between $CO_2$ emissions and $CO_2$ consumption. While both emissions and consumption still trend higher in the high-income category, by contrasting years where emissions declined sharply in those countries with their consumption, as well as a noticeable spike in middle-income emissions afterwards, we can tell that consumption in high-income countries are often offloaded to lower income countries. Graph 3 demonstrates the mean, median and standard deviations of emissions for countries in each income category, and while in all categories the disparities between the mean and median are not particularly extreme, the standard deviation of emissions per capita in both low and high-income countries show the most significant differences, likely due to the extremes of developmental levels on each end. For a more specific example, the first part of the following graph (Graph 3) informs us that in Canada specifically, the steepest rise in $CO_2$ emissions occured between the 1900s to the 1920s, possibly during a process of mass industrialization, while subsequently the emission level continued rising as social development commenced, though much flatter past that initial period. As it nearly completely flattened past the 1970s, Canada finally experienced a full drop in emissions by the 2010s, corresponding to the trend demonstrated in the previous charts, presumably also offloading the burdens to lower income nations. Canada's consumption-based data would be needed to checked for this claim, though. Table 1 demonstrates the mean, median and standard deviations of emissions for countries in each income category, and while in all categories the disparities between the mean and median are not particularly extreme, the standard deviation of emissions per capita in both low and high-income countries show the most significant differences, likely due to the extremes of developmental levels on each end.
+Overall, Graph 1 shows that countries with a high GDP per capita usually emit more GHG per capita. Graph 2 exemplifies this by separating countries into income groups, distinguishing between production-based and consumption-based CO2 emissions. In high income countries, consumption-based emissions stay above production-based emissions, while the inverse is true for middle-income countries. This suggests that high-income countries have offloaded some emissions behind the goods they consume to lower income countries. Table 1 displays the mean and standard deviations of GHG emissions for each category from 1900-2024, and it separates GHG emissions with LULUCF from GHG emissions without LULUCF. High income groups emit more on average, and low-income countries only disrupt this pattern when LULUCF is included, which suggests that most low-income country emissions come from processes like deforestation as opposed to manufacturing. With a specific example, graph 3 shows that in Canada, the steepest rise in CO₂ emissions occurred between 1900 and 1920, or during mass industrialisation. After this period, emissions kept rising slowly before almost flattening in the 1970s. Since about 2010, Canada’s emissions have dropped despite GDP per capita continuing to increase, which could reflect the off-loading of emissions to lower-income countries (as seen in graph 2). Another potential cause of lower per-capita emissions in Canada is the government’s net zero policies and the growth of green tech. Overall, the answer to the research question is that generally, higher-income countries emit more per person.
 
 ## References
 
-*Claude*. (n.d.-a). Claude. Retrieved December 2, 2026, from https://claude.ai/share/12c113f4-ab6d-479e-9ec8-e2db501f5f7c
+Anthropic. (2026a). Claude \[Large language model\]. <https://claude.ai/share/12c113f4-ab6d-479e-9ec8-e2db501f5f7c>
 
-*Claude*. (n.d.-b). Claude. Retrieved December 4, 2026, from https://claude.ai/share/7013015a-9169-4757-9ccf-47a86ef90223
+Anthropic. (2026b). Claude \[Large language model\]. <https://claude.ai/share/7013015a-9169-4757-9ccf-47a86ef90223>
 
-*Claude*. (n.d.-c). Claude. Retrieved December 7, 2026, from https://claude.ai/share/b265fea6-493e-4f02-b81f-f27c2e78bee3
+Anthropic. (2026c). Claude \[Large language model\]. <https://claude.ai/share/b265fea6-493e-4f02-b81f-f27c2e78bee3>
 
-Lee, T. T., Trevor Campbell, and Melissa. (n.d.). *About the authors \| data science*. Retrieved December 4, 2026, from https://datasciencebook.ca/about-the-authors.html
+Li, D. (2020, October 23). Chapter 19 Scatterplots and best fit lines – Two sets. In Basic R guide for NSC statistics. <https://bookdown.org/dli/rguide/scatterplots-and-best-fit-lines-two-sets.html>
 
-Li, D. (n.d.). *Chapter 19 scatterplots and best fit lines—Two sets \| basic r guide for nsc statistics*. Retrieved December 2, 2026, from https://bookdown.org/dli/rguide/scatterplots-and-best-fit-lines-two-sets.html
+Our World in Data. (2026). Data on CO₂ and greenhouse gas emissions by Our World in Data \[Data set\]. GitHub. <https://github.com/owid/co2-data>
 
-Our World in Data. (2026). *Owid/co2-data* \[Computer software\]. https://github.com/owid/co2-data (Original work published 2020)
+Ritchie, H., Rosado, P., & Roser, M. (2023). CO₂ and greenhouse gas emissions. Our World in Data. <https://ourworldindata.org/co2-and-greenhouse-gas-emissions>
 
-Ritchie, H., Rosado, P., & Roser, M. (2023). Co₂ and greenhouse gas emissions. *Our World in Data*. https://ourworldindata.org/co2-and-greenhouse-gas-emissions
+Timbers, T., Campbell, T., & Lee, M. (2026). Data science: A first introduction (Online ed.). <https://datasciencebook.ca>
+
+Wickham, H., Averick, M., Bryan, J., Chang, W., McGowan, L. D., François, R., Grolemund, G., Hayes, A., Henry, L., Hester, J., Kuhn, M., Pedersen, T. L., Miller, E., Bache, S. M., Müller, K., Ooms, J., Robinson, D., Seidel, D. P., Spinu, V., … Yutani, H. (2019). Welcome to the tidyverse. Journal of Open Source Software, 4(43), 1686. <https://doi.org/10.21105/joss.01686>

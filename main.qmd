@@ -4,10 +4,10 @@
 
 **Research Question**: Using Our World In Data emissions data, we want to investigate what type of relationship, if any, exists between income (measured in GDP per capita) and various measures of per capita greenhouse gas emissions for different countries. We want to explore trends both within a country (over time), and between countries with varying income levels.
 
-In order to answer this research question, we needed data on various measures of per capita emissions for different countries, and we needed GDP per capita. Firstly, we downloaded the data from the OWID GitHub. Then, we decided to explore the Our World In Data table:
+In order to answer this research question, we needed data on various measures of per capita emissions for different countries, and we needed GDP per capita. Firstly, we downloaded the data from the OWID GitHub (Our World in Data, 2026). Then, we decided to explore the Our World In Data table:
 
 ```{r}
-library(tidyverse)
+library(tidyverse) # we used tidyverse for data cleaning & graphs (Wickham et al., 2019)
 owid <- read_csv("owid-co2-data.csv")
 owid
 ```
@@ -16,17 +16,17 @@ As we saw, our world in data had far too many columns. If we used all of these c
 
 This is panel data since it tracks statistics for multiple countries over time.
 
-We ultimately choose 9 columns from the data set. 4 of these were direct measures of per capita emissions:
+We ultimately chose 9 columns from the data set. 4 of these were direct measures of per capita emissions:
 
 1\) Per capita $CO_2$ emissions (quantitative data)
 
-2\) Per capita Consumption $CO_2$ emissions (this measure calculates emissions based on where the final product of the emissions is used) (quantitative data)
+2\) Per capita Consumption $CO_2$ emissions (this measure calculates emissions based on where the final product of the emissions is used (Ritchie et al., 2023)) (quantitative data)
 
 3\) Per capita Greenhouse Gas Emissions. (quantitative data)
 
 4\) Per capita Greenhouse Gas Emissions excluding LULUCF. (quantitative data)
 
-The other 5 columns are necessary for data analysis (year, iso code, country, population, and GDP). We needed both GDP and population in order to calculate GDP per capita, the other important measure that we needed to answer our research question. Additionally, we chose to only use data from after 1900, because there are a lot of NAs cells before 1900. Before 1900, data collection for emissions was quite rare. They are all quantitative data since they all use numbers to describe measurable information.
+The other 5 columns are necessary for data analysis (year, iso code, country, population, and GDP). We needed both GDP and population in order to calculate GDP per capita, the other important measure that we needed to answer our research question. Additionally, we chose to only use data from after 1900, because there are a lot of NA cells before 1900. Before 1900, data collection for emissions was quite rare. They are all quantitative data since they all use numbers to describe measurable information.
 
 Many of the column categories under countries were non-country entities that we didn't want/need to analyse. For example, there was specific data about continents, which isn't directly pertinent to our research question. There was also data from island territories, sub-country categories, and industries that we removed.
 
@@ -54,27 +54,27 @@ Our data is now more organised, but we can still take further steps to reduce th
 
 ```{r}
 owid <- owid |>
-        select(country, iso_code, year, co2_per_capita, consumption_co2_per_capita, ghg_per_capita, gdp_per_capita, ghg_excluding_lucf_per_capita) # we no long need population or GDP anymore, so we removed that from the data frame. 
+        select(country, iso_code, year, co2_per_capita, consumption_co2_per_capita, ghg_per_capita, gdp_per_capita, ghg_excluding_lucf_per_capita) # we no longer need population or GDP anymore, so we removed that from the data frame. 
 view(owid)
 
 ```
 
-Now, it is time to make the graphs. Firstly, we decided to make a graph that compares GDP per capita and and $CO_2$ per capita for a given year. The simplest way to compare 2 quantitative variables is usually a scatterplot. We chose the year 2015 because more recent years had missing data for some countries, and earlier years are both less useful and also tend to have more missing data. We used geom_smooth("lm") create a line of best fit that was calculated via linear regression. We also log - scaled the graph to make it look better and easier to analyse.
+Now, it is time to make the graphs. Firstly, we decided to make a graph that compares GDP per capita and GHG per capita for a given year. The simplest way to compare 2 quantitative variables is usually a scatterplot. We chose the year 2015 because more recent years had missing data for some countries, and earlier years are both less useful and also tend to have more missing data. We used geom_smooth("lm") to create a line of best fit that was calculated via linear regression (Li, 2020). We also log - scaled the graph to make it look better and easier to analyse.
 
-## Graph 1 - GDP per Capita vs. GHG Emissions per Capita by Country
+## Graph 1 - GDP per Capita vs. GHG Emissions per Capita by Country (Narane)
 
 ```{r}
-options(scipen = 999) # this removes any scientific notation
+options(scipen = 999) # this removes any scientific notation (Anthropic, 2026a)
 owid_scatterplot_1 <- owid |>
                       filter(year == 2015) |> # Filter to only get data from 2015
-                            ggplot(aes(x = gdp_per_capita, y = ghg_per_capita)) + # We designated GDP per capita to the x axis and greenhouse gas emissions per capita to the y acix
+                            ggplot(aes(x = gdp_per_capita, y = ghg_per_capita)) + # We designated GDP per capita to the x axis and greenhouse gas emissions per capita to the y axis
                             geom_point(alpha = 0.5) + # this tells R to make a scatterplot
                             geom_smooth(method = "lm") + # this tells R to make a line of best fit with linear regression
                             scale_x_log10() + # log-scales the x-axis. All the values were squished at the bottom - left before scaling.
                             scale_y_log10() +# log scales the y-axis. ALl the values were squished at the bottom - left before scaling. 
                             labs(x = "GDP per Capita (2011 $USD)", # labels for axis, title, subtitle and caption
                               y = "Greenhouse Gas Emissions per Capita (Metric Tons)", 
-                              title = "GDP per Capita vs. GHG Emissions per Capita by Country,  2015", subtitle = "Both axes on log scales.", caption = "Source: Our World In Data") +
+                              title = "GDP per Capita vs. GHG Emissions per Capita by Country,  2015", subtitle = "Both axes on log scales.", caption = "Source: Our World In Data (2026)") +
   theme_minimal() # gets rid of grey background
                           
 owid_scatterplot_1
@@ -89,9 +89,9 @@ graph1_data |>
   summarize(correlation = cor(log10(gdp_per_capita), log10(ghg_per_capita))) # correlation on log scales like Graph 1
 ```
 
-Above, it can be seen that is a strong positive correlation between GDP per capita of 0.716.
+Above, it can be seen that there is a strong positive correlation between GDP per capita and GHG per capita on log scales of 0.716.
 
-## Graph 2 - CO2 Emissions Per Capita By Country Income Group
+## Graph 2 - CO2 Emissions Per Capita By Country Income Group (Narane)
 
 ```{r}
 owid_scatterplot_2 <- owid |>
@@ -105,16 +105,18 @@ owid_scatterplot_2 <- owid |>
        title = "CO2 Emissions per Capita by Country Income Group (1990-2025)",
        colour = "Income Category Colour", 
        subtitle = "Solid-line = production-based calculations, dotted-line = consumption-based calculations.",
-       caption = "Source: Our World In Data") +
+       caption = "Source: Our World In Data (2026)") +
         theme_minimal()
-owid_scatterplot_2
+owid_scatterplot_2 # Timbers et al. (2026)
 ```
 
 Next, we can make a plot comparing changes in GDP per capita and emissions over time for different countries:
 
-## Graph 3 - GDP Per Capita vs. CO2 Per Capita Over Time
+## Graph 3 - GDP Per Capita vs. CO2 Per Capita Over Time (Jeremy)
 
 ```{r}
+
+library(ggrepel)# make labels repel (Anthropic, 2026d)
 plot <- owid |>
   filter(country == "Canada", year %in% c(seq(1900, 2020, by = 10), 2022)) |> # filter for Canada, and this also gets the beginning of the decade years from 1900 and 2020 (ie 1900, 1910, etc.). Also gets the year 2022. 
   ggplot(aes(x = gdp_per_capita, y = co2_per_capita , label = year)) + # plot with gdp per capita on the x-axis and CO2 per capita on the y-axis
@@ -122,10 +124,12 @@ plot <- owid |>
   geom_path() + # connects the values in order
   scale_x_log10() + # log scales x axis
   scale_y_log10() + # log scales y axis
-  geom_text(vjust = -2) + # From Claude. Puts the year name next to its point.
+  geom_text_repel(min.segment.length = Inf, seed = 1) + # Puts the year name next to its point. (Anthropic, 2026d)
+
+
 
   # axis, title, subtitle labels
-  labs(x = "GDP per capita  (2011 $USD)", y = "CO2 per capita (Metric Tons) ", title = "GDP per  Capita vs CO2 per Capita over time", subtitle = "Canada, Both axes on log scales")  +
+  labs(x = "GDP per capita  (2011 $USD)", y = "CO2 per capita (Metric Tons) ", title = "GDP per  Capita vs CO2 per Capita over time", subtitle = "Canada, Both axes on log scales", caption = "Source: Our World In Data (2026)")  +
 theme_minimal()
 
   
@@ -133,7 +137,7 @@ plot
 
 ```
 
-## Table 1 - Per Capita Greenhouse Gas Emissions for Varying Income Groups
+## Table 1 - Per Capita Greenhouse Gas Emissions for Varying Income Groups (Terry)
 
 ```{r}
 library(gt) # load gt library
@@ -158,7 +162,7 @@ table |>
   tab_header( # add header
     title = "Per Capita Greenhouse Gas Emissions for Varying Income Groups (1900-2024)", # set title to Per Capita Greenhouse Gas Emissions for Varying Income Groups
   ) |>
-  tab_style( # change table style (used claude)
+  tab_style( # change table style (Anthropic, 2026b)
     style = cell_text(v_align = "middle"), # vertically align text center
     locations = cells_column_labels(columns = country) # apply style to header row, country column only 
   ) |>
@@ -208,7 +212,7 @@ gtsave(fig1_style, filename = "table.png") #save to project folder as table.png
 
 ## Summary
 
-Overall, Graph 1 shows that countries with a high GDP per capita usually emit more GHG per capita. Graph 2 exemplifies this by separating countries into income groups, distinguishing between production-based and consumption-based CO2 emissions. In high income countries, consumption-based emissions stay above production-based emissions, while the inverse is true for middle-income countries. This suggests that high-income countries have offloaded some emissions behind the goods they consume to lower income countries. Table 1 displays the mean and standard deviations of GHG emissions for each category from 1900-2024, and it separates GHG emissions with LULUCF from GHG emissions without LULUCF. High income groups emit more on average, and low-income countries only disrupt this pattern when LULUCF is included, which suggests that most low-income country emissions come from processes like deforestation as opposed to manufacturing. With a specific example, graph 3 shows that in Canada, the steepest rise in CO₂ emissions occurred between 1900 and 1920, or during mass industrialisation. After this period, emissions kept rising slowly before almost flattening in the 1970s. Since about 2010, Canada’s emissions have dropped despite GDP per capita continuing to increase, which could reflect the off-loading of emissions to lower-income countries (as seen in graph 2). Another potential cause of lower per-capita emissions in Canada is the government’s net zero policies and the growth of green tech. Overall, the answer to the research question is that generally, higher-income countries emit more per person.
+Overall, Graph 1 shows that countries with a high GDP per capita usually emit more GHG per capita. Graph 2 exemplifies this by separating countries into income groups, distinguishing between production-based and consumption-based CO2 emissions. In high income countries, consumption-based emissions stay above production-based emissions, while the inverse is true for middle-income countries. This suggests that high-income countries have offloaded some emissions behind the goods they consume to lower income countries. Table 1 displays the mean and standard deviations of GHG emissions for each category from 1900-2024, and it separates GHG emissions with LULUCF from GHG emissions without LULUCF. High income groups emit more on average, and low-income countries only disrupt this pattern when LULUCF is included, which suggests that most low-income country emissions come from processes like deforestation as opposed to manufacturing. With a specific example, graph 3 shows that in Canada, the steepest rise in CO₂ emissions occurred between 1900 and 1920, possibly during mass industrialisation. After this period, emissions kept rising slowly before almost flattening in the 1970s. Since about 2010, Canada’s emissions have dropped despite GDP per capita continuing to increase, which could reflect the off-loading of emissions to lower-income countries (as seen in graph 2). Another potential cause of lower per-capita emissions in Canada is the government’s net zero policies and the growth of green tech. One thing to note is that our data establishes a correlation but not causation between the variables. Taking this into account, we can still say that our answer to the research question is that in general, higher-income countries emit more per person.
 
 ## References
 
@@ -217,6 +221,8 @@ Anthropic. (2026a). Claude \[Large language model\]. <https://claude.ai/share/12
 Anthropic. (2026b). Claude \[Large language model\]. <https://claude.ai/share/7013015a-9169-4757-9ccf-47a86ef90223>
 
 Anthropic. (2026c). Claude \[Large language model\]. <https://claude.ai/share/b265fea6-493e-4f02-b81f-f27c2e78bee3>
+
+Anthropic. (2026d). Claude \[Large language model\]. <https://claude.ai/share/5afe8038-d895-4bde-800a-3d6c28ba0078>
 
 Li, D. (2020, October 23). Chapter 19 Scatterplots and best fit lines – Two sets. In Basic R guide for NSC statistics. <https://bookdown.org/dli/rguide/scatterplots-and-best-fit-lines-two-sets.html>
 
